@@ -114,4 +114,4 @@ Order: after "Lična higijena", before "Ostalo". It covers formula, kašice, bab
 3. Catalog rank.
 4. The shorter name wins remaining ties.
 
-A one-typo fallback (edit distance 1, 4+ characters) applies only when nothing matches exactly. Alternatives: plain prefix search; a fuzzy library. Why: with about 1,560 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan stays well under a millisecond, so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.
+When nothing matches exactly, a typo fallback runs per word: each typed word of 4+ characters may be one edit away (two for words of 8+ characters) from the start of some word, so "zmrznuti spanac" finds "Smrznuti spanać". Alternatives: plain prefix search; a fuzzy library. Why: with about 1,560 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan costs under 1 ms, or about 5 ms when the typo fallback runs (desktop), so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.

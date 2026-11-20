@@ -34,6 +34,16 @@ describe('suggest', () => {
     expect(names('šargarpa')).toContain('Šargarepa');
   });
 
+  it('tolerates a typo in any word of a multi-word query', () => {
+    expect(names('zmrznuti spanac')[0]).toBe('Smrznuti spanać');
+    expect(names('smrznuti spanak')[0]).toBe('Smrznuti spanać');
+    expect(names('zmrz span')).toContain('Smrznuti spanać');
+  });
+
+  it('allows two typos in long words', () => {
+    expect(names('šargerapa')).toContain('Šargarepa');
+  });
+
   it('does not use typo tolerance for short queries', () => {
     expect(names('mlk')).not.toContain('Mleko');
   });

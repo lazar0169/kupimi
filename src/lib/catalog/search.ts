@@ -42,17 +42,6 @@ const HISTORY_BONUS = 50;
 const RECENT_MS = 30 * 24 * 60 * 60 * 1000;
 const FUZZY_MIN_LENGTH = 4;
 
-/** Every query token is a prefix of a different word of the key, in any order. */
-function tokensMatchWords(tokens: string[], words: string[]): boolean {
-  const used = new Set<number>();
-  return tokens.every((t) => {
-    const i = words.findIndex((w, j) => !used.has(j) && w.startsWith(t));
-    if (i < 0) return false;
-    used.add(i);
-    return true;
-  });
-}
-
 /** Optimal string alignment distance, giving up once it exceeds `max`. */
 export function editDistance(a: string, b: string, max = 1): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -73,11 +62,31 @@ export function editDistance(a: string, b: string, max = 1): number {
   return d[a.length]![b.length]!;
 }
 
-/** One typo: the query is within distance 1 of the start of some word (or the whole key). */
-function fuzzyMatch(q: string, words: string[]): boolean {
-  return words.some((w) =>
-    [q.length - 1, q.length, q.length + 1].some((n) => n > 0 && editDistance(q, w.slice(0, n)) <= 1),
-  );
+/** Typo budget per word: one edit, two for long words. */
+const typoBudget = (token: string) => (token.length >= 8 ? 2 : 1);
+
+/** The token is within its typo budget of the start of the word. */
+function fuzzyPrefix(token: string, word: string): boolean {
+  const max = typoBudget(token);
+  for (let n = token.length - max; n <= token.length + max; n++) {
+    if (n > 0 && editDistance(token, word.slice(0, n), max) <= max) return true;
+  }
+  return false;
+}
+
+/**
+ * Every query token matches a different word of the key, in any order: by prefix, or, when
+ * `fuzzy`, with a small typo budget for tokens of 4+ characters.
+ */
+function tokensMatchWords(tokens: string[], words: string[], fuzzy: boolean): boolean {
+  const used = new Set<number>();
+  return tokens.every((t) => {
+    const ok = (w: string) => w.startsWith(t) || (fuzzy && t.length >= FUZZY_MIN_LENGTH && fuzzyPrefix(t, w));
+    const i = words.findIndex((w, j) => !used.has(j) && ok(w));
+    if (i < 0) return false;
+    used.add(i);
+    return true;
+  });
 }
 
 function matchScore(q: string, tokens: string[], entry: Indexed, fuzzy: boolean): number {
@@ -86,9 +95,9 @@ function matchScore(q: string, tokens: string[], entry: Indexed, fuzzy: boolean)
     let s = 0;
     if (key === q) s = MATCH.exact;
     else if (key.startsWith(q)) s = MATCH.prefix;
-    else if (tokensMatchWords(tokens, words)) s = MATCH.words;
+    else if (tokensMatchWords(tokens, words, false)) s = MATCH.words;
     else if (q.length >= 4 && key.includes(q)) s = MATCH.contains;
-    else if (fuzzy && tokens.length === 1 && fuzzyMatch(q, words)) s = MATCH.fuzzy;
+    else if (fuzzy && tokensMatchWords(tokens, words, true)) s = MATCH.fuzzy;
     if (s > 0 && alias) s -= ALIAS_PENALTY;
     best = Math.max(best, s);
   }
@@ -131,7 +140,7 @@ export function suggest(query: string, history: readonly HistoryEntry[], now: Da
   };
 
   let scored = run(false);
-  if (scored.length === 0 && q.length >= FUZZY_MIN_LENGTH) scored = run(true);
+  if (scored.length === 0 && tokens.some((t) => t.length >= FUZZY_MIN_LENGTH)) scored = run(true);
   return scored
     .sort(
       (a, b) =>
