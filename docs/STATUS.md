@@ -12,6 +12,7 @@ Last updated: 2026-11-20, by Lazar Manasijevic.
 - Undo ("Poništi", 5 s) after deleting an item, clearing checked items or deleting a list.
 - Invite code rotation ("Napravi novi kod"); the old code stops working.
 - One "Možda vam treba" suggestion row.
+- Visual redesign ("polished iOS", Craft-like restraint): green brand accent, soft-shadow cards, per-list accent colors, list cards with progress, swipe actions on items, collapsible "Kupljeno" section, floating add field; settings with a profile card, compact category chips in the item sheet, pill-style confirmations. See DECISIONS.md.
 - Catalog of about 1,550 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
 - PWA manifest, service worker for the app shell, icons, iOS meta tags.
 - `ci.yml` with the frontend job (lint, typecheck, test, build).
@@ -23,7 +24,7 @@ Nothing. Waiting for the owner's phase 1 review.
 
 ## Known limitations and things to verify
 
-- Not yet verified on a real iPhone: safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and the Drawer with the keyboard open. Desktop review cannot show these; check right after the first phase 2 deploy.
+- Not yet verified on a real iPhone: swipe-to-reveal feel, safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and the Drawer with the keyboard open. Desktop review cannot show these; check right after the first phase 2 deploy.
 - Suggestions update only on a full refresh (app open, resume, reconnect), not immediately after checking an item. Fix in phase 2.
 - A realtime event that arrives while a full fetch is in flight can be overwritten by the older snapshot until the next refresh. Fix in phase 2 by comparing `updated_at`.
 - No end-to-end test in CI yet (phase 2: a Playwright smoke test).

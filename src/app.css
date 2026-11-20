@@ -4,30 +4,45 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 /*
- * Design tokens: the only place colors, radii and spacing are defined.
- * Values follow iOS system colors (grouped background, secondary label, separator, tint).
+ * Design tokens: the only place colors, radii, shadows and spacing are defined.
+ * Calm neutrals, one green brand accent, depth from soft shadows instead of hairlines.
  */
 :root {
-  --kp-bg: #f2f2f7;
+  --kp-bg: #f6f6f4;
   --kp-surface: #ffffff;
   --kp-surface-raised: #ffffff;
-  --kp-fill: rgb(118 118 128 / 0.12);
-  --kp-label: #000000;
-  --kp-label-secondary: rgb(60 60 67 / 0.6);
-  --kp-label-tertiary: rgb(60 60 67 / 0.3);
-  --kp-separator: rgb(60 60 67 / 0.29);
-  --kp-tint: #007aff;
+  --kp-fill: rgb(28 28 30 / 0.05);
+  --kp-fill-strong: rgb(28 28 30 / 0.09);
+  --kp-label: #1c1c1e;
+  --kp-label-secondary: rgb(28 28 30 / 0.56);
+  --kp-label-tertiary: rgb(28 28 30 / 0.3);
+  --kp-separator: rgb(28 28 30 / 0.08);
+  /* Darker than iOS green so it passes contrast as text on white. */
+  --kp-tint: #178a41;
+  --kp-tint-soft: rgb(23 138 65 / 0.1);
   --kp-tint-contrast: #ffffff;
-  --kp-danger: #ff3b30;
-  --kp-warning-bg: #fff4e5;
+  --kp-danger: #d9363e;
+  --kp-danger-soft: rgb(217 54 62 / 0.1);
+  --kp-warning-bg: #fdf3e1;
   --kp-warning-fg: #8a4b00;
-  --kp-overlay: rgb(0 0 0 / 0.4);
+  --kp-overlay: rgb(0 0 0 / 0.32);
+  --kp-shadow-card: 0 1px 2px rgb(16 24 16 / 0.05), 0 0 0 1px rgb(16 24 16 / 0.04);
+  --kp-shadow-float: 0 8px 28px rgb(16 24 16 / 0.14), 0 0 0 1px rgb(16 24 16 / 0.05);
 
-  --kp-radius-card: 12px;
-  --kp-radius-sheet: 14px;
-  --kp-radius-control: 10px;
+  /* Per-list accent colors, picked by a hash of the list id. */
+  --kp-list-1: #178a41;
+  --kp-list-2: #2f6fdb;
+  --kp-list-3: #db7317;
+  --kp-list-4: #8b5bd6;
+  --kp-list-5: #d2427a;
+  --kp-list-6: #17949f;
+  --kp-list-7: #9a7448;
+
+  --kp-radius-card: 14px;
+  --kp-radius-sheet: 18px;
+  --kp-radius-control: 12px;
   --kp-gutter: 16px;
-  --kp-row-min: 48px;
+  --kp-row-min: 50px;
   --kp-tap: 44px;
 
   --kp-safe-top: env(safe-area-inset-top, 0px);
@@ -61,19 +76,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --kp-bg: #000000;
-    --kp-surface: #1c1c1e;
-    --kp-surface-raised: #2c2c2e;
-    --kp-fill: rgb(118 118 128 / 0.24);
-    --kp-label: #ffffff;
-    --kp-label-secondary: rgb(235 235 245 / 0.6);
-    --kp-label-tertiary: rgb(235 235 245 / 0.3);
-    --kp-separator: rgb(84 84 88 / 0.65);
-    --kp-tint: #0a84ff;
-    --kp-danger: #ff453a;
-    --kp-warning-bg: #3a2a12;
+    --kp-bg: #0f0f10;
+    --kp-surface: #1b1b1d;
+    --kp-surface-raised: #242427;
+    --kp-fill: rgb(255 255 255 / 0.06);
+    --kp-fill-strong: rgb(255 255 255 / 0.11);
+    --kp-label: #f2f2f3;
+    --kp-label-secondary: rgb(242 242 243 / 0.56);
+    --kp-label-tertiary: rgb(242 242 243 / 0.28);
+    --kp-separator: rgb(255 255 255 / 0.08);
+    --kp-tint: #3ccf6e;
+    --kp-tint-soft: rgb(60 207 110 / 0.14);
+    --kp-tint-contrast: #0b2615;
+    --kp-danger: #ff6369;
+    --kp-danger-soft: rgb(255 99 105 / 0.14);
+    --kp-warning-bg: #33260f;
     --kp-warning-fg: #ffc46b;
-    --kp-overlay: rgb(0 0 0 / 0.6);
+    --kp-overlay: rgb(0 0 0 / 0.55);
+    --kp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
+    --kp-shadow-float: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.07);
+    --kp-list-1: #3ccf6e;
+    --kp-list-2: #5b93f5;
+    --kp-list-3: #f5973f;
+    --kp-list-4: #a982f0;
+    --kp-list-5: #f06598;
+    --kp-list-6: #3cc0cb;
+    --kp-list-7: #c39b6c;
   }
 }
 
@@ -86,6 +114,11 @@
   --color-surface: var(--kp-surface);
   --color-surface-raised: var(--kp-surface-raised);
   --color-fill: var(--kp-fill);
+  --color-fill-strong: var(--kp-fill-strong);
+  --color-tint-soft: var(--kp-tint-soft);
+  --color-danger-soft: var(--kp-danger-soft);
+  --shadow-card: var(--kp-shadow-card);
+  --shadow-float: var(--kp-shadow-float);
   --color-label: var(--kp-label);
   --color-label-secondary: var(--kp-label-secondary);
   --color-label-tertiary: var(--kp-label-tertiary);

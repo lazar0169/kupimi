@@ -1,7 +1,5 @@
 <script lang="ts">
   import Sheet from './Sheet.svelte';
-  import Group from './Group.svelte';
-  import Row from './Row.svelte';
 
   interface Props {
     open: boolean;
@@ -15,23 +13,29 @@
 </script>
 
 <Sheet bind:open {title}>
-  {#if message}<p class="mx-gutter mb-4 px-4 text-center text-[15px] text-label-secondary">{message}</p>{/if}
-  <Group>
-    <Row
-      tone="danger"
-      class="justify-center font-semibold"
+  <div class="px-gutter pb-2">
+    {#if message}
+      <p class="mx-auto mb-6 max-w-sm px-2 text-center text-[15px] leading-relaxed text-label-secondary">
+        {message}
+      </p>
+    {/if}
+    <button
+      type="button"
+      class="h-[52px] w-full rounded-full bg-danger text-[17px] font-semibold text-white active:scale-[0.98] disabled:opacity-40"
       {disabled}
       onclick={() => {
         open = false;
         onconfirm();
       }}
     >
-      <span class="block text-center">{confirmLabel}</span>
-    </Row>
-  </Group>
-  <Group>
-    <Row tone="tint" onclick={() => (open = false)}>
-      <span class="block text-center">Otkaži</span>
-    </Row>
-  </Group>
+      {confirmLabel}
+    </button>
+    <button
+      type="button"
+      class="mt-2.5 h-[52px] w-full rounded-full bg-fill-strong text-[17px] font-medium active:scale-[0.98]"
+      onclick={() => (open = false)}
+    >
+      Otkaži
+    </button>
+  </div>
 </Sheet>

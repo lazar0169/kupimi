@@ -1,5 +1,6 @@
 <script lang="ts">
   import { connection, store, type List, type Member } from '$lib/data';
+  import { listColor } from '$lib/listColor';
   import { router } from '$lib/router.svelte';
   import ConfirmSheet from './ConfirmSheet.svelte';
   import Field from './Field.svelte';
@@ -31,9 +32,10 @@
   const deleteMessage = $derived(
     others.length === 0
       ? 'Lista i sve stavke biće obrisane.'
-      : `Lista će biti obrisana i za ${joinNames(others.map((m) => m.displayName))}.`,
+      : `Lista i sve stavke biće obrisane za sve članove (${joinNames(others.map((m) => m.displayName))}).`,
   );
 
+  // Names stay in the nominative: Serbian name declension is not worth guessing.
   function joinNames(names: string[]): string {
     return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} i ${names.at(-1)}`;
   }
@@ -128,7 +130,11 @@
   <Group header="Članovi">
     {#each list.members as m (m.userId)}
       <div class="flex items-center gap-3 pl-4">
-        <span class="grid size-8 place-items-center rounded-full bg-fill text-[15px] font-semibold">
+        <span
+          class="grid size-8 place-items-center rounded-full text-[14px] font-semibold"
+          style:background="color-mix(in srgb, {listColor(m.userId)} 16%, transparent)"
+          style:color={listColor(m.userId)}
+        >
           {m.displayName.charAt(0).toUpperCase()}
         </span>
         <span class="sep flex min-h-row flex-1 items-center border-b-[0.5px] border-separator pr-2">
@@ -198,8 +204,9 @@
 />
 <ConfirmSheet
   bind:open={confirmRemove}
-  title="Ukloniti {removing?.displayName ?? ''}?"
-  message="Neće više videti ovu listu. Može se vratiti ako ponovo unese kod."
+  title="Ukloniti člana?"
+  message="{removing?.displayName ??
+    ''} više neće videti ovu listu. Može da se vrati ako ponovo unese kod; napravite novi kod da biste to sprečili."
   confirmLabel="Ukloni"
   disabled={!connection.online}
   onconfirm={() => removing && void store.removeMember(list, removing.userId)}

@@ -31,8 +31,8 @@
   style:padding-bottom="max(24px, var(--kp-safe-bottom))"
 >
   <div class="mb-8 text-center">
-    <div class="mb-2 text-[64px] leading-none">🛒</div>
-    <h1 class="text-[34px] font-bold tracking-tight">Kupimi</h1>
+    <img src="/favicon.svg" alt="" class="mx-auto mb-4 size-[72px] rounded-[18px] shadow-float" />
+    <h1 class="text-[32px] font-bold tracking-[-0.02em]">Kupimi</h1>
     <p class="mt-1 text-[15px] text-label-secondary">Zajednička lista za kupovinu</p>
   </div>
 
@@ -86,7 +86,7 @@
     <div class="mx-gutter">
       <button
         type="submit"
-        class="flex h-[50px] w-full items-center justify-center gap-2 rounded-card bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80 disabled:opacity-40"
+        class="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80 disabled:opacity-40"
         disabled={!valid || busy || !connection.online}
       >
         {#if busy}<Spinner />{/if}

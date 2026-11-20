@@ -16,15 +16,15 @@
   style:padding-top="var(--kp-top-inset)"
   style:padding-bottom="var(--kp-safe-bottom)"
 >
-  <div class="mb-4 text-[64px] leading-none">⏳</div>
-  <h1 class="text-[28px] font-bold tracking-tight">Nalog čeka odobrenje</h1>
-  <p class="mt-3 text-[17px] text-label-secondary">
+  <img src="/favicon.svg" alt="" class="mb-6 size-[72px] rounded-[18px] shadow-float" />
+  <h1 class="text-[26px] font-bold tracking-[-0.02em]">Nalog čeka odobrenje</h1>
+  <p class="mt-3 max-w-sm text-[16px] leading-relaxed text-label-secondary">
     Zdravo{store.profile ? `, ${store.profile.displayName}` : ''}! Vaš nalog je napravljen. Moći ćete da
     koristite aplikaciju čim ga administrator odobri.
   </p>
   <button
     type="button"
-    class="mt-8 flex h-[50px] w-full max-w-xs items-center justify-center gap-2 rounded-card bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80"
+    class="mt-8 flex h-[52px] w-full max-w-xs items-center justify-center gap-2 rounded-full bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80"
     onclick={check}
   >
     {#if checking}<Spinner />{/if}Proveri ponovo

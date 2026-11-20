@@ -4,7 +4,7 @@
 </script>
 
 <main class="flex h-full flex-col items-center justify-center px-8 text-center">
-  <div class="mb-4 text-[56px] leading-none">🛒</div>
+  <img src="/favicon.svg" alt="" class="mb-6 size-[72px] rounded-[18px] shadow-float" />
   {#if connection.online}
     <Spinner class="size-6 text-label-secondary" />
   {:else}

@@ -60,17 +60,17 @@
   </form>
 
   <Group header="Kategorija" footer="Ova stavka će ubuduće ići u izabranu kategoriju na ovoj listi.">
-    <div class="grid grid-cols-3 gap-1.5 p-2" role="radiogroup" aria-label="Kategorija">
+    <div class="flex flex-wrap gap-2 p-3" role="radiogroup" aria-label="Kategorija">
       {#each CATEGORIES as c (c.id)}
         <button
           type="button"
           role="radio"
           aria-checked={categoryId === c.id}
-          class="flex flex-col items-center gap-1 rounded-control px-1 py-2 text-center text-[12px] leading-tight active:bg-fill"
+          class="flex items-center gap-1.5 rounded-full bg-fill py-1.5 pr-3 pl-2 text-[14px] active:scale-95"
           class:selected={categoryId === c.id}
           onclick={() => (categoryId = c.id)}
         >
-          <span class="text-[24px] leading-none" aria-hidden="true">{c.icon}</span>
+          <span class="text-[15px]" aria-hidden="true">{c.icon}</span>
           {c.name}
         </button>
       {/each}
@@ -84,8 +84,9 @@
 
 <style>
   .selected {
-    background: color-mix(in srgb, var(--kp-tint) 14%, transparent);
+    background: var(--kp-tint-soft);
     color: var(--kp-tint);
     font-weight: 600;
+    box-shadow: inset 0 0 0 1.5px var(--kp-tint);
   }
 </style>

@@ -29,26 +29,38 @@
     {/if}
   {/snippet}
 
+  <div class="mx-gutter mb-6 flex items-center gap-4 rounded-card bg-surface p-4 shadow-card">
+    <span
+      class="grid size-14 shrink-0 place-items-center rounded-full bg-tint-soft text-[22px] font-semibold text-tint"
+      aria-hidden="true"
+    >
+      {(store.profile?.displayName ?? '?').charAt(0).toUpperCase()}
+    </span>
+    <span class="min-w-0">
+      <span class="block truncate text-[19px] font-semibold">{store.profile?.displayName}</span>
+      <span class="block truncate text-[14px] text-label-secondary">{store.profile?.email}</span>
+    </span>
+  </div>
+
   <form onsubmit={save}>
-    <Group header="Ime" footer="Ostali članovi lista vide ovo ime.">
+    <Group header="Profil" footer="Ostali članovi vaših lista vide ovo ime.">
       <Field
         bind:value={name}
+        label="Ime"
         disabled={!connection.online}
         autocomplete="name"
         enterkeyhint="done"
-        aria-label="Ime"
         onblur={() => save()}
       />
     </Group>
   </form>
 
-  <Group header="Nalog">
-    <div class="flex min-h-row items-center px-4 text-label-secondary">{store.profile?.email}</div>
-  </Group>
-
   <Group>
     <Row tone="danger" onclick={() => store.signOut()}>Odjavi se</Row>
   </Group>
 
-  <p class="px-gutter pb-6 text-center text-[13px] text-label-tertiary">Kupimi · v{__APP_VERSION__}</p>
+  <div class="flex flex-col items-center gap-2 px-gutter pt-2 pb-6">
+    <img src="/favicon.svg" alt="" class="size-9 rounded-[10px] opacity-90" />
+    <p class="text-[13px] text-label-tertiary">Kupimi · v{__APP_VERSION__}</p>
+  </div>
 </Screen>

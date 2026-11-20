@@ -20,8 +20,7 @@
 
 <button
   type="button"
-  class="absolute left-1/2 z-30 -translate-x-1/2 rounded-full bg-fill px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-label-secondary backdrop-blur"
-  style:top="calc(var(--kp-top-inset) + 12px)"
+  class="absolute top-1/3 right-0 z-30 rounded-l-lg bg-fill-strong px-1 py-2.5 text-[10px] font-semibold tracking-[0.12em] text-label-secondary outline-none [writing-mode:vertical-rl]"
   onclick={() => (open = true)}
 >
   DEMO

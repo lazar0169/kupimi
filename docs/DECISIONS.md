@@ -84,10 +84,23 @@ The cache database is `kupimi-cache-v<N>-<userId>`. Bumping `CACHE_VERSION` open
 ## 2026-11-20: Small UX rules not in the spec
 
 - Adding a name that is already on the list unchecks it if it was checked, otherwise it does nothing ("već je na listi"). No duplicates.
-- A toggled item keeps its position for 650 ms before sinking, so the check animation is visible.
-- Lists are ordered by creation time, items within a category by creation time, with checked items last.
+- Lists are ordered by creation time, and items within a category by creation time.
 - Rename, invite, members, leave and delete live in the list's "⋯" sheet, as in Reminders' "list info".
-- UI chrome glyphs (chevrons, check, plus) are inline SVG in `Icon.svelte` because no emoji equivalent exists. Content icons are always native emoji.
+- UI chrome glyphs (chevrons, check, plus, pencil, trash) are inline SVG in `Icon.svelte`, because there is no fitting emoji. Content icons are native emoji.
+
+## 2026-11-20: Visual design: polished iOS with calm, Craft-like restraint (overrides parts of SPEC)
+
+The owner found the first UI amateurish and chose "polished iOS", citing Craft as the look they like. Principles: calm warm neutrals; one green brand accent that matches the app icon; depth from soft shadows instead of hairlines; generous spacing; a clear type hierarchy (32 px titles, uppercase 13 px section labels); fast, soft motion.
+
+Concrete rules:
+
+- **No emoji on item rows**, and no ⓘ button. Item emoji (catalog `icon`) appear only in autocomplete, and category emoji only in section headers. Per-row emoji in mixed styles were the main source of the amateur look.
+- **Tap anywhere on a row toggles it.** On touch, swiping left reveals "Izmeni" and "Obriši". On a desktop pointer, a pencil button appears on hover.
+- **Checked items move into a collapsible "Kupljeno (n)" section** at the bottom, collapsed by default, with "Obriši kupljeno" beside it. This overrides the spec's "checked items sink to the bottom of their group". A toggled item waits 700 ms before moving, so the check animation is visible.
+- **Every list has an accent color** (`listColor()`, a hash of the list id onto `--kp-list-*`). It colors the list title, the check circles and the add button. The Lists screen shows cards with that color, a progress bar and the number of items left to buy.
+- Primary actions are floating pill buttons. The add field floats above the content.
+
+All values live in the tokens in `src/app.css`. Change the look there, not in components.
 
 ## 2026-11-20: Phase 1 is reviewed locally; Pages deploy comes with phase 2
 

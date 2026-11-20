@@ -14,13 +14,19 @@
 
 <section class="mx-gutter mb-6 {className}">
   {#if header}
-    <h2 class="mb-1.5 px-4 text-[13px] text-label-secondary uppercase">{header}</h2>
+    <h2 class="mb-2 px-1 text-[13px] font-semibold tracking-[0.04em] text-label-secondary uppercase">
+      {header}
+    </h2>
   {/if}
-  <div class="group-card overflow-hidden rounded-card bg-surface">
+  <div class="group-card overflow-hidden rounded-card bg-surface shadow-card">
     {@render children()}
   </div>
   {#if footer}
-    <p class="mt-1.5 px-4 text-[13px]" class:text-label-secondary={!danger} class:text-danger={danger}>
+    <p
+      class="mt-2 px-1 text-[13px] leading-relaxed"
+      class:text-label-secondary={!danger}
+      class:text-danger={danger}
+    >
       {footer}
     </p>
   {/if}

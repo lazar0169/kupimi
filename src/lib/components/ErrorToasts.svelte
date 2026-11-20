@@ -10,11 +10,13 @@
 >
   {#each store.errors as error (error.id)}
     <div
-      class="pointer-events-auto flex items-start gap-3 rounded-card bg-surface-raised p-3 pl-4 shadow-[0_8px_30px_rgb(0_0_0/0.2)]"
+      class="pointer-events-auto flex items-start gap-3 rounded-card bg-surface-raised p-3 pl-3.5 shadow-float"
       role="alert"
       transition:fly={{ y: -20, duration: 200 }}
     >
-      <span class="pt-0.5 text-[18px]" aria-hidden="true">⚠️</span>
+      <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
+        <Icon name="alert" class="size-4" />
+      </span>
       <div class="min-w-0 flex-1">
         <p class="truncate text-[15px] font-semibold">{error.title}</p>
         <p class="text-[14px] text-label-secondary">{error.detail}</p>
