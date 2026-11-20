@@ -171,6 +171,26 @@ export class MockBackend implements Backend {
     this.persist();
   }
 
+  async restoreList(listId: string, signal: AbortSignal): Promise<void> {
+    await this.latency(signal);
+    const uid = this.requireUser().id;
+    const list = this.db.lists.find((l) => l.id === listId);
+    if (!list || !this.isMember(listId, uid)) throw new AppError('not_found');
+    list.deletedAt = null;
+    this.touchList(list);
+    this.persist();
+    this.emit({ table: 'members' });
+  }
+
+  async rotateInviteCode(listId: string, signal: AbortSignal): Promise<string> {
+    await this.latency(signal);
+    const list = this.memberList(listId);
+    list.inviteCode = this.newCode();
+    this.touchList(list);
+    this.persist();
+    return list.inviteCode;
+  }
+
   async joinList(code: string, signal: AbortSignal): Promise<string> {
     await this.latency(signal);
     const uid = this.requireUser().id;
@@ -232,6 +252,21 @@ export class MockBackend implements Backend {
       this.touchItem(item, this.uid()!, {}, true);
     }
     this.persist();
+  }
+
+  async restoreItems(itemIds: string[], signal: AbortSignal): Promise<Item[]> {
+    await this.latency(signal);
+    const restored: Item[] = [];
+    for (const id of itemIds) {
+      const item = this.db.items.find((i) => i.id === id);
+      if (!item) continue;
+      this.memberList(item.listId);
+      item.deletedAt = null;
+      this.touchItem(item, this.uid()!, {});
+      restored.push(stripItem(item));
+    }
+    this.persist();
+    return structuredClone(restored);
   }
 
   async setCategoryOverride(

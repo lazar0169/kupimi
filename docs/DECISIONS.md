@@ -71,7 +71,11 @@ Why: raising an exception rolls back the `join_attempts` insert, which would sil
 
 ## 2026-11-20: Connectivity rules
 
-A timeout, a network error or a realtime disconnect marks the app offline. Writes are then disabled and a refresh is retried every 10 s, on `online` and on `visibilitychange`. An entity with a write in flight accepts no further writes, so a revert never clobbers a newer change. Error toasts auto-dismiss after 12 s: the reverted UI already shows that the change did not happen.
+The app goes offline at once on a browser `offline` event, a network error or a realtime disconnect. Timeouts are different: one timeout only fails that write (with an error toast and a reconciling refresh), and **two timeouts in a row** make the app offline. Why: the app is used in stores with weak signal, where a single slow request is common, and locking the whole app for it was too strict.
+
+While offline, writes are disabled and recovery is retried after 2 s, 5 s, then every 10 s, plus on `online` and `visibilitychange`. An entity with a write in flight accepts no further writes, so a revert never clobbers a newer change. A refresh keeps the optimistic state of pending entities. Error toasts auto-dismiss after 12 s: the reverted UI already shows that the change did not happen.
+
+The next candidate, not decided: allow check/uncheck while offline through a narrow outbox, since checking items is what happens in the store. Revisit after real use.
 
 ## 2026-11-20: Cache versioning by database name
 
@@ -115,3 +119,15 @@ Order: after "Lična higijena", before "Ostalo". It covers formula, kašice, bab
 4. The shorter name wins remaining ties.
 
 When nothing matches exactly, a typo fallback runs per word: each typed word of 4+ characters may be one edit away (two for words of 8+ characters) from the start of some word, so "zmrznuti spanac" finds "Smrznuti spanać". Alternatives: plain prefix search; a fuzzy library. Why: with about 1,560 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan costs under 1 ms, or about 5 ms when the typo fallback runs (desktop), so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.
+
+## 2026-11-20: Undo for deletes is a real write
+
+Deleting an item, "Obriši kupljeno" and deleting a list show "… · Poništi" for 5 s after the server confirms the delete. Undo is a separate write that clears `deleted_at` (`restoreItems`, `restoreList`). Alternatives: delaying the delete for 5 s. Why: a delayed delete would make the user believe something was deleted when it was not yet, for example if the app is closed within the 5 s. Phase 2 RLS must allow members to set `deleted_at` back to null.
+
+## 2026-11-20: Invite codes can be rotated
+
+"Napravi novi kod" in the list settings replaces the code. The old code stops working at once, and existing members stay. Why: a code shared in a group chat would otherwise grant access forever. Phase 2: a `rotate_invite_code(list_id)` RPC for members.
+
+## 2026-11-20: One "Možda vam treba" suggestion row (overrides SPEC's two labels)
+
+"Vreme je za" and "Često kupujete" are merged into one row, "Možda vam treba", showing due items first, then frequent ones, up to 8 chips, all styled the same. The computation in `suggestions.ts` is unchanged. Why: the owner found the "Vreme je za" label confusing.

@@ -2,6 +2,7 @@
   import DemoPanel from '$lib/components/DemoPanel.svelte';
   import ErrorToasts from '$lib/components/ErrorToasts.svelte';
   import OfflineBanner from '$lib/components/OfflineBanner.svelte';
+  import UndoToast from '$lib/components/UndoToast.svelte';
   import { connection, store } from '$lib/data';
   import { router } from '$lib/router.svelte';
   import AuthScreen from '$lib/screens/AuthScreen.svelte';
@@ -23,6 +24,7 @@
 
   <div class="relative min-h-0 flex-1">
     <ErrorToasts />
+    <UndoToast />
     <DemoPanel />
     {#if store.phase === 'booting'}
       <BootScreen />

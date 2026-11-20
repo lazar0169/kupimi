@@ -9,7 +9,7 @@ const backend = new MockBackend();
 
 export const store = new Store(backend);
 export { connection } from './connection.svelte';
-export type { AddResult, ItemEdit, Phase, WriteError } from './store.svelte';
+export type { AddResult, ItemEdit, Phase, UndoNotice, WriteError } from './store.svelte';
 export type { Item, List, Member, Profile, Purchase } from './types';
 
 /** Phase 1 review tooling; removed together with the mock. */

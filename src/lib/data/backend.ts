@@ -21,6 +21,10 @@ export interface Backend {
   createList(id: string, name: string, signal: AbortSignal): Promise<List>;
   renameList(listId: string, name: string, signal: AbortSignal): Promise<void>;
   deleteList(listId: string, signal: AbortSignal): Promise<void>;
+  /** Undo of deleteList: clears `deleted_at`. */
+  restoreList(listId: string, signal: AbortSignal): Promise<void>;
+  /** Replaces the invite code; the old one stops working immediately. Returns the new code. */
+  rotateInviteCode(listId: string, signal: AbortSignal): Promise<string>;
   /** Returns the joined list id. */
   joinList(code: string, signal: AbortSignal): Promise<string>;
   removeMember(listId: string, userId: string, signal: AbortSignal): Promise<void>;
@@ -29,6 +33,8 @@ export interface Backend {
   insertItem(item: NewItem, signal: AbortSignal): Promise<Item>;
   updateItem(itemId: string, patch: ItemPatch, signal: AbortSignal): Promise<Item>;
   deleteItems(itemIds: string[], signal: AbortSignal): Promise<void>;
+  /** Undo of deleteItems: clears `deleted_at` and returns the restored rows. */
+  restoreItems(itemIds: string[], signal: AbortSignal): Promise<Item[]>;
   setCategoryOverride(
     listId: string,
     normalizedName: string,

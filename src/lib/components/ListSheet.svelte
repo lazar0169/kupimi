@@ -16,6 +16,7 @@
   let confirmLeave = $state(false);
   let removing = $state<Member | null>(null);
   let confirmRemove = $state(false);
+  let confirmRotate = $state(false);
 
   $effect(() => {
     if (open) name = list.name;
@@ -87,8 +88,11 @@
     </Group>
   </form>
 
-  <Group header="Pozovi" footer="Ko unese ovaj kod postaje član liste i može sve da menja.">
-    <div class="flex items-center gap-3 px-4 py-3">
+  <Group
+    header="Pozovi"
+    footer="Ko unese ovaj kod postaje član liste i može sve da menja. Novi kod poništava stari; postojeći članovi ostaju."
+  >
+    <div class="sep flex items-center gap-3 border-b-[0.5px] border-separator px-4 py-3">
       <span class="flex-1 font-mono text-[22px] font-semibold tracking-[0.12em]">{formattedCode}</span>
       <button
         type="button"
@@ -109,6 +113,16 @@
         </button>
       {/if}
     </div>
+    <Row
+      tone="tint"
+      disabled={!connection.online || pending || !list.inviteCode}
+      onclick={() => {
+        open = false;
+        confirmRotate = true;
+      }}
+    >
+      Napravi novi kod
+    </Row>
   </Group>
 
   <Group header="Članovi">
@@ -189,4 +203,14 @@
   confirmLabel="Ukloni"
   disabled={!connection.online}
   onconfirm={() => removing && void store.removeMember(list, removing.userId)}
+/>
+<ConfirmSheet
+  bind:open={confirmRotate}
+  title="Napraviti novi kod?"
+  message="Stari kod {formattedCode} odmah prestaje da važi. Ko je već član, ostaje član."
+  confirmLabel="Napravi novi kod"
+  disabled={!connection.online}
+  onconfirm={async () => {
+    if (await store.rotateInviteCode(list)) open = true;
+  }}
 />

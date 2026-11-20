@@ -5,6 +5,7 @@ import { Cache } from './cache';
 import { connection } from './connection.svelte';
 import { AppError, errorMessage, isConnectivityError, toAppError } from './errors';
 import { REQUEST_TIMEOUT_MS, withTimeout } from './net';
+import { plural } from '$lib/time/plural';
 import type {
   CategoryOverride,
   Change,
@@ -24,6 +25,13 @@ export interface WriteError {
   title: string;
   detail: string;
   retry?: () => void;
+}
+
+/** A completed destructive action that can still be reversed for a few seconds. */
+export interface UndoNotice {
+  id: number;
+  text: string;
+  undo: () => void;
 }
 
 export type AddResult = 'added' | 'unchecked' | 'exists' | 'empty';
@@ -47,6 +55,7 @@ interface WriteOp<T> {
 
 const MAX_ERRORS = 3;
 const ERROR_TTL_MS = 12_000;
+const UNDO_TTL_MS = 5_000;
 const byCreated = (a: List, b: List) => a.createdAt.getTime() - b.createdAt.getTime();
 
 /**
@@ -66,6 +75,7 @@ export class Store {
   /** Entity ids (items, lists, the profile) with a write in flight. */
   pending = new SvelteSet<string>();
   errors = $state<WriteError[]>([]);
+  undoNotice = $state<UndoNotice | null>(null);
 
   private cache: Cache | null = null;
   private unsubscribe: (() => void) | null = null;
@@ -126,6 +136,7 @@ export class Store {
     this.applySnapshot({ lists: [], items: [], purchases: [], overrides: [] });
     this.lastSyncAt = null;
     this.errors = [];
+    this.undoNotice = null;
     this.phase = 'signedOut';
   }
 
@@ -185,14 +196,20 @@ export class Store {
       this.toCache((c) => c.replace(snapshot, syncedAt));
     } catch (e) {
       const err = toAppError(e);
-      if (isConnectivityError(err)) connection.markUnreachable();
-      else console.error('refresh failed', err);
+      connection.reportFailure(err);
+      if (!isConnectivityError(err)) console.error('refresh failed', err);
     }
   }
 
+  /** Entities with a write in flight keep their optimistic local state until that write settles. */
   private applySnapshot(s: Snapshot) {
-    this.lists = [...s.lists].sort(byCreated);
-    this.items = s.items;
+    const keep = <T extends { id: string }>(server: T[], local: T[]): T[] => {
+      // Pending ids also cover optimistic deletes, which must not reappear from the server copy.
+      const isPending = (x: T) => this.pending.has(x.id);
+      return [...server.filter((x) => !isPending(x)), ...local.filter(isPending)];
+    };
+    this.lists = keep(s.lists, this.lists).sort(byCreated);
+    this.items = keep(s.items, this.items);
     this.purchases = s.purchases;
     this.overrides = s.overrides;
   }
@@ -355,14 +372,20 @@ export class Store {
   }
 
   deleteItem(item: Item): Promise<boolean> {
-    return this.removeItems(item.listId, [item.id], item.name);
+    return this.removeItems(item.listId, [item.id], item.name, `Obrisano: ${item.name}`);
   }
 
   /** "Obriši kupljeno": soft-deletes every checked item in the list. */
   clearChecked(listId: string): Promise<boolean> {
     const ids = this.items.filter((i) => i.listId === listId && i.checked).map((i) => i.id);
     if (ids.length === 0) return Promise.resolve(true);
-    return this.removeItems(listId, ids, 'Brisanje kupljenog');
+    const n = ids.length;
+    return this.removeItems(
+      listId,
+      ids,
+      'Brisanje kupljenog',
+      `Obrisano kupljeno: ${n} ${plural(n, 'stavka', 'stavke', 'stavki')}`,
+    );
   }
 
   private patchItem(item: Item, patch: ItemPatch): Promise<boolean> {
@@ -387,13 +410,13 @@ export class Store {
     });
   }
 
-  private removeItems(listId: string, ids: string[], label: string): Promise<boolean> {
-    if (ids.some((id) => this.pending.has(id))) return Promise.resolve(false);
-    return this.write({
+  private async removeItems(listId: string, ids: string[], label: string, done: string): Promise<boolean> {
+    if (ids.some((id) => this.pending.has(id))) return false;
+    const removed = this.items.filter((i) => ids.includes(i.id)).map((i) => $state.snapshot(i));
+    const ok = await this.write({
       ids,
       label,
       apply: () => {
-        const removed = this.items.filter((i) => ids.includes(i.id)).map((i) => $state.snapshot(i));
         this.items = this.items.filter((i) => !ids.includes(i.id));
         return () => {
           if (this.findList(listId)) this.items.push(...removed);
@@ -401,6 +424,23 @@ export class Store {
       },
       run: (s) => this.backend.deleteItems(ids, s),
       commit: () => this.toCache((c) => c.deleteItems(ids)),
+    });
+    if (ok) this.offerUndo(done, () => void this.restoreItems(listId, removed));
+    return ok;
+  }
+
+  /** Undo for item deletes: a real write that clears `deleted_at` again. */
+  private restoreItems(listId: string, removed: Item[]): Promise<boolean> {
+    const ids = removed.map((i) => i.id);
+    return this.write({
+      ids,
+      label: 'Vraćanje',
+      apply: () => {
+        if (this.findList(listId)) this.items.push(...removed.filter((r) => !this.findItem(r.id)));
+        return () => this.removeItemsLocal(ids, false);
+      },
+      run: (s) => this.backend.restoreItems(ids, s),
+      commit: (saved) => saved.forEach((i) => this.upsertItemLocal(i)),
     });
   }
 
@@ -485,15 +525,51 @@ export class Store {
   }
 
   /** Deletes the list for every member. */
-  deleteList(list: List): Promise<boolean> {
+  async deleteList(list: List): Promise<boolean> {
+    const id = list.id;
+    if (this.pending.has(id)) return false;
+    let restoreLocal: () => void = () => {};
+    const ok = await this.write({
+      ids: [id],
+      label: list.name,
+      apply: () => (restoreLocal = this.removeListLocal(id, false)),
+      run: (s) => this.backend.deleteList(id, s),
+      commit: () => this.toCache((c) => c.deleteList(id)),
+    });
+    if (ok) {
+      this.offerUndo(
+        `Lista „${list.name}“ je obrisana`,
+        () =>
+          void this.write({
+            ids: [id],
+            label: 'Vraćanje liste',
+            apply: () => {
+              restoreLocal();
+              return () => this.removeListLocal(id, false);
+            },
+            run: (s) => this.backend.restoreList(id, s),
+            commit: () => void this.refresh(),
+          }),
+      );
+    }
+    return ok;
+  }
+
+  /** Not optimistic: the new code comes from the server. The old code stops working at once. */
+  rotateInviteCode(list: List): Promise<boolean> {
     const id = list.id;
     if (this.pending.has(id)) return Promise.resolve(false);
     return this.write({
       ids: [id],
-      label: list.name,
-      apply: () => this.removeListLocal(id, false),
-      run: (s) => this.backend.deleteList(id, s),
-      commit: () => this.toCache((c) => c.deleteList(id)),
+      label: 'Novi kod',
+      apply: () => () => {},
+      run: (s) => this.backend.rotateInviteCode(id, s),
+      commit: (code) => {
+        const current = this.findList(id);
+        if (!current) return;
+        current.inviteCode = code;
+        this.toCache((c) => c.putList($state.snapshot(current)));
+      },
     });
   }
 
@@ -537,7 +613,7 @@ export class Store {
       return { listId };
     } catch (e) {
       const err = toAppError(e);
-      if (isConnectivityError(err)) connection.markUnreachable();
+      connection.reportFailure(err);
       return { error: errorMessage(err) };
     }
   }
@@ -569,6 +645,18 @@ export class Store {
   }
 
   // ---------- errors ----------
+
+  dismissUndo() {
+    this.undoNotice = null;
+  }
+
+  private offerUndo(text: string, undo: () => void) {
+    const notice = { id: ++this.errorSeq, text, undo };
+    this.undoNotice = notice;
+    setTimeout(() => {
+      if (this.undoNotice?.id === notice.id) this.undoNotice = null;
+    }, UNDO_TTL_MS);
+  }
 
   dismissError(id: number) {
     this.errors = this.errors.filter((e) => e.id !== id);
@@ -602,8 +690,9 @@ export class Store {
     } catch (e) {
       revert();
       const err = toAppError(e);
-      // A timeout may still have committed on the server; the recovery refresh reconciles that.
-      if (isConnectivityError(err)) connection.markUnreachable();
+      connection.reportFailure(err);
+      // A timed-out write may still have committed on the server; refetch to show the truth.
+      if (err.code === 'timeout' && connection.online) void this.refresh();
       this.pushError(`Nije sačuvano: ${op.label}`, errorMessage(err), () => void this.write(op));
       return false;
     } finally {

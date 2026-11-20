@@ -88,7 +88,7 @@ describe('Store writes', () => {
     expect(store.errors[0]!.title).toContain('Mleko');
   });
 
-  it('turns a hanging request into a visible error and goes offline', async () => {
+  it('turns a hanging request into a visible error but stays online after one timeout', async () => {
     const backend = fakeBackend({ lists: [list], items: [], purchases: [], overrides: [] });
     backend.insertItem.mockImplementationOnce(() => new Promise(() => {}));
     const store = await readyStore(backend, 20);
@@ -96,7 +96,46 @@ describe('Store writes', () => {
     await vi.waitFor(() => expect(store.errors).toHaveLength(1));
     expect(store.items).toEqual([]);
     expect(store.errors[0]!.detail).toMatch(/možda nije sačuvana/);
-    expect(connection.online).toBe(false);
+    expect(connection.online).toBe(true);
+  });
+
+  it('goes offline after two timeouts in a row', async () => {
+    const backend = fakeBackend({ lists: [list], items: [], purchases: [], overrides: [] });
+    const store = await readyStore(backend, 20);
+    backend.insertItem.mockImplementation(() => new Promise(() => {}));
+    backend.fetchSnapshot.mockImplementation(() => new Promise(() => {}));
+    store.addItem('l1', 'Mleko');
+    store.addItem('l1', 'Hleb');
+    await vi.waitFor(() => expect(connection.online).toBe(false));
+  });
+
+  it('offers undo after a delete and restores the item', async () => {
+    const existing: Item = {
+      id: 'i1',
+      listId: 'l1',
+      name: 'Mleko',
+      normalizedName: 'mleko',
+      categoryId: 'mlecni',
+      icon: '🥛',
+      quantity: null,
+      note: null,
+      checked: false,
+      checkedAt: null,
+      createdBy: ME,
+      updatedBy: ME,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const backend = fakeBackend({ lists: [list], items: [existing], purchases: [], overrides: [] });
+    const restoreItems = vi.fn(async () => [existing]);
+    Object.assign(backend, { restoreItems });
+    const store = await readyStore(backend);
+    await store.deleteItem(store.items[0]!);
+    expect(store.items).toEqual([]);
+    expect(store.undoNotice?.text).toBe('Obrisano: Mleko');
+    store.undoNotice!.undo();
+    await vi.waitFor(() => expect(store.items).toHaveLength(1));
+    expect(restoreItems).toHaveBeenCalledWith(['i1'], expect.anything());
   });
 
   it('retries an insert with the same id so the server can dedupe it', async () => {

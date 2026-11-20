@@ -5,32 +5,27 @@
 
   let { listId }: { listId: string } = $props();
 
-  const suggestions = $derived(
-    computeSuggestions(
+  const MAX_CHIPS = 8;
+
+  // One row: items that are "due" by their usual interval first, then frequent ones.
+  const chips = $derived.by(() => {
+    const s = computeSuggestions(
       store.purchases.filter((p) => p.listId === listId),
       new Set(store.items.filter((i) => i.listId === listId && !i.checked).map((i) => i.normalizedName)),
       clock.now,
-    ),
-  );
-
-  const groups = $derived(
-    [
-      { label: 'Vreme je za', items: suggestions.due, due: true },
-      { label: 'Često kupujete', items: suggestions.frequent, due: false },
-    ].filter((g) => g.items.length > 0),
-  );
+    );
+    return [...s.due, ...s.frequent].slice(0, MAX_CHIPS);
+  });
 </script>
 
-{#each groups as group (group.label)}
+{#if chips.length > 0}
   <div class="mb-3">
-    <h2 class="mb-1.5 px-gutter text-[13px] font-medium text-label-secondary">{group.label}</h2>
+    <h2 class="mb-1.5 px-gutter text-[13px] font-medium text-label-secondary">Možda vam treba</h2>
     <div class="no-scrollbar flex gap-2 overflow-x-auto px-gutter pb-1">
-      {#each group.items as s (s.normalizedName)}
+      {#each chips as s (s.normalizedName)}
         <button
           type="button"
-          class="shrink-0 rounded-full px-3.5 py-2 text-[15px] active:opacity-60"
-          class:bg-surface={!group.due}
-          class:due={group.due}
+          class="shrink-0 rounded-full bg-surface px-3.5 py-2 text-[15px] active:opacity-60"
           onclick={() => store.addItem(listId, s.name)}
         >
           + {s.name}
@@ -38,13 +33,9 @@
       {/each}
     </div>
   </div>
-{/each}
+{/if}
 
 <style>
-  .due {
-    background: color-mix(in srgb, var(--kp-tint) 14%, transparent);
-    color: var(--kp-tint);
-  }
   .no-scrollbar {
     scrollbar-width: none;
   }
