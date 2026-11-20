@@ -16,7 +16,7 @@ Shared grocery-list PWA for households, mostly used on iPhone from the home scre
 ## Map
 
 ```
-src/lib/catalog/      static categories + ~1,560 ranked items, normalize(), resolve(), suggest() autocomplete
+src/lib/catalog/      static categories + ~1,550 ranked items, normalize(), resolve(), suggest() autocomplete
 src/lib/data/         store, backend interface, cache, connection, errors, mock/
 src/lib/screens/      one component per screen
 src/lib/components/   shared UI; components/ui/ is shadcn-svelte (copied in, edit freely)

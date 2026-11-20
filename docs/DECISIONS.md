@@ -28,7 +28,7 @@ Email confirmation is off and there is no password-reset email; the owner resets
 
 ## 2026-11-20: Static catalog in the app bundle
 
-About 1,560 items and 16 categories live in `src/lib/catalog/`, not in the database (see the catalog-source entry below). Alternatives: a catalog table. Why: it is read-only reference data; shipping it keeps autocomplete instant and offline. Per-list `category_overrides` cover personal preferences.
+About 1,550 items and 16 categories live in `src/lib/catalog/`, not in the database (see the catalog-source entry below). Alternatives: a catalog table. Why: it is read-only reference data; shipping it keeps autocomplete instant and offline. Per-list `category_overrides` cover personal preferences.
 
 ## 2026-11-20: GitHub Pages on a custom domain
 
@@ -95,13 +95,15 @@ The owner reviews phase 1 in a desktop browser. `deploy.yml` and `keepalive.yml`
 
 ## 2026-11-20: Catalog built from official price lists (overrides SPEC's 350-400 items)
 
-The owner wants as many items as possible. Source: the weekly open-data price lists that Serbian retail chains must publish on data.gov.rs (Maxi, Lidl, IDEA, Univerexport; about 15,000 products, all in the same 25 government categories). Product names were cleaned of brands and pack sizes, generalized into one entry per thing a person writes on a shopping list, and mapped onto our categories. The result is about 1,560 items. The CSVs are not stored in the repo. They are the same data source as the out-of-scope price comparison.
+The owner wants as many items as possible. Source: the weekly open-data price lists that Serbian retail chains must publish on data.gov.rs (Maxi, Lidl, IDEA, Univerexport; about 15,000 products, all in the same 25 government categories). Product names were cleaned of brands and pack sizes, generalized into one entry per thing a person writes on a shopping list, and mapped onto our categories. The result is about 1,550 items. The CSVs are not stored in the repo. They are the same data source as the out-of-scope price comparison.
 
 Rules for editing the catalog:
 
 - **Aliases are only true synonyms.** A different variant gets its own entry: "Pavlaka za kuvanje" is not an alias of "Slatka pavlaka", and "Smrznuti grašak" is not an alias of "Grašak". Hiding variants behind aliases made them look missing in autocomplete.
 - No entries for flavors, brands or pack sizes. Exceptions are brand words that are the everyday name: Plazma, Eurokrem, Labelo, Patelina, Smoki.
 - `rank` (1 = staple, 2 = common, 3 = occasional) is required and drives autocomplete. Keep rank 1 small, about 6%.
+
+A full review pass (2026-11-20) removed garbled names, merged duplicates, fixed spelling, categories, ranks and aliases, and added missing generics. Flavour variants that people do write ("Čokolada sa lešnicima", "Pileća pašteta", "Alkoholno sirće") were kept deliberately, because the owner prefers more entries.
 
 Alternatives: the spec's 350-400 hand-picked items. Why: too many real products were missing, and the bundle cost of the larger list is about 10 KB gzipped.
 
@@ -118,7 +120,9 @@ Order: after "Lična higijena", before "Ostalo". It covers formula, kašice, bab
 3. Catalog rank.
 4. The shorter name wins remaining ties.
 
-When nothing matches exactly, a typo fallback runs per word: each typed word of 4+ characters may be one edit away (two for words of 8+ characters) from the start of some word, so "zmrznuti spanac" finds "Smrznuti spanać". Alternatives: plain prefix search; a fuzzy library. Why: with about 1,560 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan costs under 1 ms, or about 5 ms when the typo fallback runs (desktop), so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.
+Category words also match. A query that starts a category name or one of its `keywords` ("hemija", "kozmetika") brings in that category's items. A `topic` ("dohrana" in Bebe, "alkohol" in Piće) brings in only the items whose names contain the topic's word parts. These matches rank below real name matches. Why: people type concepts, not only product names. A per-item alias cannot do this, because aliases must be unique.
+
+When nothing matches exactly, a typo fallback runs per word: each typed word of 4+ characters may be one edit away (two for words of 8+ characters) from the start of some word, so "zmrznuti spanac" finds "Smrznuti spanać". Alternatives: plain prefix search; a fuzzy library. Why: with about 1,550 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan costs under 1 ms, or about 5 ms when the typo fallback runs (desktop), so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.
 
 ## 2026-11-20: Undo for deletes is a real write
 

@@ -12,7 +12,7 @@ Last updated: 2026-11-20, by Lazar Manasijevic.
 - Undo ("Poništi", 5 s) after deleting an item, clearing checked items or deleting a list.
 - Invite code rotation ("Napravi novi kod"); the old code stops working.
 - One "Možda vam treba" suggestion row.
-- Catalog of about 1,560 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
+- Catalog of about 1,550 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
 - PWA manifest, service worker for the app shell, icons, iOS meta tags.
 - `ci.yml` with the frontend job (lint, typecheck, test, build).
 - Review controls: the **DEMO** pill (top center) toggles offline, slow/hanging/failing writes, "someone else edits this list", shows a join code, and resets the demo. Demo accounts are listed on the login screen.

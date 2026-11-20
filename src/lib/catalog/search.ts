@@ -1,3 +1,4 @@
+import { CATEGORIES, type CategoryId } from './categories';
 import { CATALOG } from './items';
 import { normalize } from './normalize';
 import type { CatalogRank } from './types';
@@ -19,23 +20,43 @@ export interface Suggestion {
 interface Indexed {
   name: string;
   normalizedName: string;
+  category: CategoryId | null;
   keys: { key: string; words: string[]; alias: boolean }[];
   rank: CatalogRank;
 }
 
-const index = (name: string, aliases: readonly string[] = [], rank: CatalogRank = 2): Indexed => {
+const index = (
+  name: string,
+  aliases: readonly string[] = [],
+  rank: CatalogRank = 2,
+  category: CategoryId | null = null,
+): Indexed => {
   const normalizedName = normalize(name);
   const keys = [normalizedName, ...aliases.map(normalize)].map((key, i) => ({
     key,
     words: key.split(' '),
     alias: i > 0,
   }));
-  return { name, normalizedName, keys, rank };
+  return { name, normalizedName, category, keys, rank };
 };
 
-const CATALOG_INDEX: Indexed[] = CATALOG.map((c) => index(c.name, c.aliases, c.rank));
+const CATALOG_INDEX: Indexed[] = CATALOG.map((c) => index(c.name, c.aliases, c.rank, c.category));
 
-const MATCH = { exact: 100, prefix: 75, words: 65, contains: 30, fuzzy: 20 } as const;
+/** Words of each category's name plus its extra keywords, normalized. */
+const CATEGORY_WORDS: [CategoryId, string[]][] = CATEGORIES.map((c) => [
+  c.id,
+  [...normalize(c.name).split(' '), ...(c.keywords ?? []).map(normalize)].filter((w) => w.length >= 4),
+]);
+
+const TOPICS = CATEGORIES.flatMap((c) =>
+  Object.entries(c.topics ?? {}).map(([word, parts]) => ({
+    category: c.id,
+    word: normalize(word),
+    parts: parts.map(normalize),
+  })),
+);
+
+const MATCH = { exact: 100, prefix: 75, words: 65, category: 35, contains: 30, fuzzy: 20 } as const;
 const ALIAS_PENALTY = 25;
 const RANK_BONUS: Record<CatalogRank, number> = { 1: 20, 2: 8, 3: 0 };
 const HISTORY_BONUS = 50;
@@ -113,6 +134,15 @@ export function suggest(query: string, history: readonly HistoryEntry[], now: Da
   if (!q) return [];
   const tokens = q.split(' ');
 
+  // A query like "hemija" names a category, "dohrana" a topic inside one: matching items join
+  // the results, ranked below real name matches.
+  const long = q.length >= FUZZY_MIN_LENGTH;
+  const categoryHits = new Set(
+    long ? CATEGORY_WORDS.filter(([, words]) => words.some((w) => w.startsWith(q))).map(([id]) => id) : [],
+  );
+  const topicHits = long ? TOPICS.filter((t) => t.word.startsWith(q)) : [];
+  const inTopic = (c: Indexed) =>
+    topicHits.some((t) => t.category === c.category && t.parts.some((p) => c.normalizedName.includes(p)));
   const historyByName = new Map(history.map((h) => [h.normalizedName, h]));
   const candidates = new Map<string, Indexed>();
   for (const c of CATALOG_INDEX) candidates.set(c.normalizedName, c);
@@ -123,7 +153,8 @@ export function suggest(query: string, history: readonly HistoryEntry[], now: Da
   const run = (fuzzy: boolean) => {
     const scored: { s: Suggestion; score: number }[] = [];
     for (const c of candidates.values()) {
-      const match = matchScore(q, tokens, c, fuzzy);
+      const categoryMatch = (c.category && categoryHits.has(c.category)) || inTopic(c) ? MATCH.category : 0;
+      const match = Math.max(matchScore(q, tokens, c, fuzzy), categoryMatch);
       if (match === 0) continue;
       const h = historyByName.get(c.normalizedName);
       const historyScore = h

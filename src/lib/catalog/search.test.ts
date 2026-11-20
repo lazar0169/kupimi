@@ -57,6 +57,17 @@ describe('suggest', () => {
     expect(names('dask', [hist('Daska za seckanje', 1)])).toEqual(['Daska za seckanje']);
   });
 
+  it('surfaces a topic for words like "dohrana": baby food only, not diapers', () => {
+    const r = names('dohrana');
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.some((n) => /formula|kašica|mleko/i.test(n))).toBe(true);
+    expect(r).not.toContain('Pelene');
+  });
+
+  it('surfaces a whole category for its name', () => {
+    expect(names('hemija').length).toBeGreaterThan(0);
+  });
+
   it('respects the limit', () => {
     expect(suggest('s', [], now, 3)).toHaveLength(3);
   });
