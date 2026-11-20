@@ -1,15 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from './items';
-import { CATEGORIES, normalize, resolve, searchCatalog, type CategoryId } from './index';
+import { CATEGORIES, normalize, resolve, type CategoryId } from './index';
 
 const none = new Map<string, CategoryId>();
 
 describe('catalog data', () => {
-  it('has 350-400 items with valid categories', () => {
-    expect(CATALOG.length).toBeGreaterThanOrEqual(350);
-    expect(CATALOG.length).toBeLessThanOrEqual(400);
+  it('has a large catalog with valid categories and ranks', () => {
+    expect(CATALOG.length).toBeGreaterThanOrEqual(1500);
+    for (const item of CATALOG) expect([1, 2, 3]).toContain(item.rank);
     const ids = new Set(CATEGORIES.map((c) => c.id));
     for (const item of CATALOG) expect(ids).toContain(item.category);
+  });
+
+  it('has distinct products as their own entries, not hidden behind aliases', () => {
+    const names = new Set(CATALOG.map((i) => normalize(i.name)));
+    const required = [
+      'Alkoholno sirće',
+      'Jabukovo sirće',
+      'Alkohol 70%',
+      'Labelo',
+      'Kupka',
+      'Tupferi',
+      'Patelina',
+      'Proteinski jogurt',
+      'Proteinski puding',
+      'Tartar sos',
+      'Burger sos',
+      'Pavlaka za kuvanje',
+      'Crveni krompir',
+      'Paškanat',
+      'Batat',
+      'Smrznuti grašak',
+      'Smrznuti brokoli',
+      'Smrznuta boranija',
+      'Bademovo mleko',
+      'Grašak',
+    ];
+    for (const name of required) expect(names, name).toContain(normalize(name));
   });
 
   it('has no normalized collisions across names and aliases', () => {
@@ -48,17 +75,5 @@ describe('resolve', () => {
       categoryId: 'ostalo',
       icon: '🛒',
     });
-  });
-});
-
-describe('searchCatalog', () => {
-  it('finds by prefix regardless of script and diacritics', () => {
-    expect(searchCatalog('sarg', 5).map((i) => i.name)).toContain('Šargarepa');
-    expect(searchCatalog('шарг', 5).map((i) => i.name)).toContain('Šargarepa');
-  });
-
-  it('returns nothing for empty input and respects the limit', () => {
-    expect(searchCatalog('  ', 5)).toEqual([]);
-    expect(searchCatalog('a', 3)).toHaveLength(3);
   });
 });

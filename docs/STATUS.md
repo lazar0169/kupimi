@@ -9,7 +9,7 @@ Last updated: 2026-11-20, by Lazar Manasijevic.
 - Data layer with its final interface (`src/lib/data/backend.ts`), backed by `mock/`. The mock enforces membership, the join rate limit, last-activity and purchase triggers, and emits realtime-style changes.
 - Real Dexie read cache, stale-while-revalidate, offline banner with "poslednje stanje od HH:MM", disabled writes while offline.
 - Optimistic writes with pending state, 8 s timeout, revert, error toast with retry.
-- Catalog of 385 items, `normalize`, `resolve`, autocomplete, suggestions, Serbian relative time, live per-minute tick.
+- Catalog of about 1,560 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
 - PWA manifest, service worker for the app shell, icons, iOS meta tags.
 - `ci.yml` with the frontend job (lint, typecheck, test, build).
 - Review controls: the **DEMO** pill (top center) toggles offline, slow/hanging/failing writes, "someone else edits this list", shows a join code, and resets the demo. Demo accounts are listed on the login screen.
@@ -23,7 +23,7 @@ Nothing. Waiting for the owner's phase 1 review.
 - Not yet verified on a real iPhone: safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and the Drawer with the keyboard open. Desktop review cannot show these; check right after the first phase 2 deploy.
 - Suggestions update only on a full refresh (app open, resume, reconnect), not immediately after checking an item.
 - A realtime event that arrives while a full fetch is in flight can be overwritten by the older snapshot until the next refresh.
-- Catalog category choices to review: baking items and Čokolino are in "Testenine i žitarice", nuts and dried fruit in "Slatkiši", med/džem/kikiriki puter in "Konzerve", kakao in "Kafa i čaj". The aliases "riža" and "kopar" are kept because people type them.
+- Catalog placement to review in real use: sugar and sweeteners are in "Testenine i žitarice", honey and canned ready meals in "Konzerve", smoked fish and ready salads in "Delikatesi", Toalet papir and Papirne maramice in "Kućna hemija" (following the official "papirna galanterija" grouping). Wine grape varieties (Vranac, Tamjanika…) are not separate entries yet.
 - The repo pins `pnpm@8.15.9` (the locally installed version) in `packageManager`; current pnpm is newer. Upgrade together with the lockfile if desired.
 
 ## Next steps: phase 2

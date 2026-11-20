@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { getCategory, normalize, resolve, searchCatalog } from '$lib/catalog';
+  import { getCategory, resolve, suggest } from '$lib/catalog';
   import { connection, store } from '$lib/data';
+  import { clock } from '$lib/time/clock.svelte';
   import Icon from './Icon.svelte';
 
   let { listId }: { listId: string } = $props();
@@ -11,8 +12,6 @@
   let input: HTMLInputElement;
   let hintTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const MAX = 6;
-
   interface Option {
     name: string;
     normalizedName: string;
@@ -21,37 +20,22 @@
     status: 'open' | 'checked' | null;
   }
 
-  /** List history (past purchases and current items) first, then the catalog. */
+  const history = $derived(store.historyFor(listId));
+
   const options = $derived.by((): Option[] => {
-    const q = normalize(value);
-    if (!q) return [];
     const overrides = store.overridesFor(listId);
-    const onList = new Map(
-      store.items.filter((i) => i.listId === listId).map((i) => [i.normalizedName, i.checked]),
-    );
-    const out: Option[] = [];
-    const push = (name: string) => {
-      const r = resolve(name, overrides);
-      if (out.length >= MAX || out.some((o) => o.normalizedName === r.normalizedName)) return;
-      const state = onList.get(r.normalizedName);
-      out.push({
-        name: r.name,
+    const listItems = store.items.filter((i) => i.listId === listId);
+    return suggest(value, history, clock.now).map((s) => {
+      const r = resolve(s.name, overrides);
+      const state = listItems.find((i) => i.normalizedName === r.normalizedName)?.checked;
+      return {
+        name: s.name,
         normalizedName: r.normalizedName,
         icon: r.icon,
         category: getCategory(r.categoryId).name,
         status: state === undefined ? null : state ? 'checked' : 'open',
-      });
-    };
-    const history = [
-      ...store.items.filter((i) => i.listId === listId).map((i) => i.name),
-      ...store.purchases.filter((p) => p.listId === listId).map((p) => p.name),
-    ];
-    for (const name of history) {
-      const n = normalize(name);
-      if (n.startsWith(q) || n.split(' ').some((w) => w.startsWith(q))) push(name);
-    }
-    for (const c of searchCatalog(value, MAX)) push(c.name);
-    return out;
+      };
+    });
   });
 
   function showHint(text: string) {

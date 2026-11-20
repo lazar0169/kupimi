@@ -13,6 +13,7 @@ export type CategoryId =
   | 'smrznuto'
   | 'hemija'
   | 'higijena'
+  | 'beba'
   | 'ostalo';
 
 export interface Category {
@@ -37,7 +38,8 @@ export const CATEGORIES: readonly Category[] = [
   { id: 'smrznuto', name: 'Smrznuto', icon: '🧊', order: 12 },
   { id: 'hemija', name: 'Kućna hemija', icon: '🧽', order: 13 },
   { id: 'higijena', name: 'Lična higijena', icon: '🧴', order: 14 },
-  { id: 'ostalo', name: 'Ostalo', icon: '🛒', order: 15 },
+  { id: 'beba', name: 'Bebe', icon: '👶', order: 15 },
+  { id: 'ostalo', name: 'Ostalo', icon: '🛒', order: 16 },
 ];
 
 const byId = new Map(CATEGORIES.map((c) => [c.id, c]));

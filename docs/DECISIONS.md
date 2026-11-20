@@ -28,7 +28,7 @@ Email confirmation is off and there is no password-reset email; the owner resets
 
 ## 2026-11-20: Static catalog in the app bundle
 
-About 385 items and 15 categories live in `src/lib/catalog/`, not in the database. Alternatives: a catalog table. Why: it is read-only reference data; shipping it keeps autocomplete instant and offline. Per-list `category_overrides` cover personal preferences.
+About 1,560 items and 16 categories live in `src/lib/catalog/`, not in the database (see the catalog-source entry below). Alternatives: a catalog table. Why: it is read-only reference data; shipping it keeps autocomplete instant and offline. Per-list `category_overrides` cover personal preferences.
 
 ## 2026-11-20: GitHub Pages on a custom domain
 
@@ -88,3 +88,30 @@ The cache database is `kupimi-cache-v<N>-<userId>`. Bumping `CACHE_VERSION` open
 ## 2026-11-20: Phase 1 is reviewed locally; Pages deploy comes with phase 2
 
 The owner reviews phase 1 in a desktop browser. `deploy.yml` and `keepalive.yml` are added in phase 2 together with the backend. Note for phase 2: GitHub disables scheduled workflows after 60 days without repository activity, which would also stop the keepalive. Document this in the README.
+
+## 2026-11-20: Catalog built from official price lists (overrides SPEC's 350-400 items)
+
+The owner wants as many items as possible. Source: the weekly open-data price lists that Serbian retail chains must publish on data.gov.rs (Maxi, Lidl, IDEA, Univerexport; about 15,000 products, all in the same 25 government categories). Product names were cleaned of brands and pack sizes, generalized into one entry per thing a person writes on a shopping list, and mapped onto our categories. The result is about 1,560 items. The CSVs are not stored in the repo. They are the same data source as the out-of-scope price comparison.
+
+Rules for editing the catalog:
+
+- **Aliases are only true synonyms.** A different variant gets its own entry: "Pavlaka za kuvanje" is not an alias of "Slatka pavlaka", and "Smrznuti grašak" is not an alias of "Grašak". Hiding variants behind aliases made them look missing in autocomplete.
+- No entries for flavors, brands or pack sizes. Exceptions are brand words that are the everyday name: Plazma, Eurokrem, Labelo, Patelina, Smoki.
+- `rank` (1 = staple, 2 = common, 3 = occasional) is required and drives autocomplete. Keep rank 1 small, about 6%.
+
+Alternatives: the spec's 350-400 hand-picked items. Why: too many real products were missing, and the bundle cost of the larger list is about 10 KB gzipped.
+
+## 2026-11-20: 16th category "Bebe" 👶 (overrides SPEC's 15)
+
+Order: after "Lična higijena", before "Ostalo". It covers formula, kašice, baby cereals, pelene and baby cosmetics. Why: Serbian stores have a baby aisle, and without this category those items scattered across "Ostalo" and "Higijena". Pet food stays minimal and lives in "Ostalo".
+
+## 2026-11-20: Ranked autocomplete
+
+`suggest()` in `src/lib/catalog/search.ts` scores candidates on several signals:
+
+1. The list's own history: past purchases and items, weighted by count and recency.
+2. Match quality, best first: exact, prefix, every typed word a prefix of some word in any order, substring (4+ characters). Alias matches are penalized.
+3. Catalog rank.
+4. The shorter name wins remaining ties.
+
+A one-typo fallback (edit distance 1, 4+ characters) applies only when nothing matches exactly. Alternatives: plain prefix search; a fuzzy library. Why: with about 1,560 items, plain prefix search returned noise ("mle" offered "Mleko u prahu" before "Mleko"). A linear scan stays well under a millisecond, so no index library is needed. The weights are tuned on real queries: change them together with `search.test.ts`.

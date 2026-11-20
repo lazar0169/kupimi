@@ -1,5 +1,5 @@
 import { SvelteSet } from 'svelte/reactivity';
-import { normalize, resolve, type CategoryId } from '$lib/catalog';
+import { normalize, resolve, type CategoryId, type HistoryEntry } from '$lib/catalog';
 import type { Backend } from './backend';
 import { Cache } from './cache';
 import { connection } from './connection.svelte';
@@ -258,6 +258,22 @@ export class Store {
     return new Map(
       this.overrides.filter((o) => o.listId === listId).map((o) => [o.normalizedName, o.categoryId]),
     );
+  }
+
+  /** Names used on this list before (past purchases and current items), for autocomplete ranking. */
+  historyFor(listId: string): HistoryEntry[] {
+    const byName = new Map<string, HistoryEntry>();
+    const add = (name: string, normalizedName: string, at: Date) => {
+      const h = byName.get(normalizedName);
+      if (!h) byName.set(normalizedName, { name, normalizedName, count: 1, lastAt: at });
+      else {
+        h.count++;
+        if (at > h.lastAt) Object.assign(h, { name, lastAt: at });
+      }
+    };
+    for (const p of this.purchases) if (p.listId === listId) add(p.name, p.normalizedName, p.purchasedAt);
+    for (const i of this.items) if (i.listId === listId) add(i.name, i.normalizedName, i.createdAt);
+    return [...byName.values()];
   }
 
   /** "ti" for the current user, the member's name, or null for someone no longer on the list. */

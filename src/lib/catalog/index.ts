@@ -5,7 +5,8 @@ import type { CatalogItem } from './types';
 
 export { CATEGORIES, getCategory, isCategoryId, type Category, type CategoryId } from './categories';
 export { normalize, toDisplayName } from './normalize';
-export type { CatalogItem } from './types';
+export type { CatalogItem, CatalogRank } from './types';
+export { suggest, type HistoryEntry, type Suggestion } from './search';
 
 interface Entry {
   item: CatalogItem;
@@ -38,25 +39,4 @@ export function resolve(input: string, overrides: ReadonlyMap<string, CategoryId
   const icon =
     hit?.item.icon && hit.item.category === categoryId ? hit.item.icon : getCategory(categoryId).icon;
   return { name, normalizedName, categoryId, icon };
-}
-
-/** Catalog entries whose name or alias contains the query; prefix matches first. */
-export function searchCatalog(query: string, limit: number): CatalogItem[] {
-  const q = normalize(query);
-  if (!q) return [];
-  const prefix: CatalogItem[] = [];
-  const inner: CatalogItem[] = [];
-  const seen = new Set<CatalogItem>();
-  for (const e of entries) {
-    if (seen.has(e.item)) continue;
-    const words = e.key.split(' ');
-    if (e.key.startsWith(q) || words.some((w) => w.startsWith(q))) {
-      prefix.push(e.item);
-      seen.add(e.item);
-    } else if (e.key.includes(q)) {
-      inner.push(e.item);
-      seen.add(e.item);
-    }
-  }
-  return [...prefix, ...inner].slice(0, limit);
 }

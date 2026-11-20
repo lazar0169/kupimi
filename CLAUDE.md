@@ -16,7 +16,7 @@ Shared grocery-list PWA for households, mostly used on iPhone from the home scre
 ## Map
 
 ```
-src/lib/catalog/      static categories + ~385 items, normalize(), resolve(), searchCatalog()
+src/lib/catalog/      static categories + ~1,560 ranked items, normalize(), resolve(), suggest() autocomplete
 src/lib/data/         store, backend interface, cache, connection, errors, mock/
 src/lib/screens/      one component per screen
 src/lib/components/   shared UI; components/ui/ is shadcn-svelte (copied in, edit freely)
@@ -43,6 +43,7 @@ Phase 2 (not yet present): `supabase start`, `supabase test db`, `supabase migra
 
 - Svelte 5 runes only, no stores or `export let`. Shared state lives in `.svelte.ts` classes.
 - Match, dedupe, override and history by `normalize(name)`; display the name with diacritics.
+- Catalog aliases are true synonyms only; a variant gets its own entry with a `rank` (DECISIONS.md).
 - Soft deletes only (`deleted_at`); the client never hard-deletes.
 - Inserts use client-generated UUIDs so retries after a timeout are idempotent.
 - An entity with a write in flight (`store.pending`) accepts no further writes.
