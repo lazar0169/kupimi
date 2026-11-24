@@ -21,7 +21,7 @@
 
 {#if chips.length > 0}
   <BlockTitle class="mt-4!">Možda vam treba</BlockTitle>
-  <div class="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1">
+  <div class="mt-4 no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1">
     {#each chips as s (s.normalizedName)}
       <Chip class="shrink-0 cursor-pointer" onclick={() => store.addItem(listId, s.name)}>+ {s.name}</Chip>
     {/each}

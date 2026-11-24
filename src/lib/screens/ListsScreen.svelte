@@ -35,9 +35,7 @@
   <Navbar title="Liste" large transparent centerTitle>
     {#snippet left()}
       <Link iconOnly aria-label="Podešavanja" onclick={() => router.go({ name: 'settings' })}>
-        <span
-          class="grid size-8 place-items-center rounded-full bg-fill text-[14px] font-semibold text-black dark:text-white"
-        >
+        <span class="grid size-8 place-items-center text-[17px] font-semibold text-black dark:text-white">
           {initial}
         </span>
       </Link>

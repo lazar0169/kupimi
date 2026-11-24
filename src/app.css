@@ -21,6 +21,8 @@
   --kp-warning-bg: #fff3dd;
   --kp-warning-fg: #7a4300;
   --kp-popover: #fff;
+  /* The floating add field: one step above the item cards so it reads as a control over them. */
+  --kp-field: #fff;
 }
 
 /* Konsta's dark variant is class-based; main.ts toggles .dark from prefers-color-scheme. */
@@ -31,6 +33,7 @@
   --kp-warning-bg: #3a2a10;
   --kp-warning-fg: #ffcf7a;
   --kp-popover: #1c1c1e;
+  --kp-field: #2c2c2e;
 }
 
 @theme inline {
@@ -40,6 +43,7 @@
   --color-warning-bg: var(--kp-warning-bg);
   --color-warning-fg: var(--kp-warning-fg);
   --color-popover: var(--kp-popover);
+  --color-field: var(--kp-field);
 }
 
 @layer base {

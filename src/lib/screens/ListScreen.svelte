@@ -77,7 +77,7 @@
       {/snippet}
       {#snippet right()}
         <Link iconOnly aria-label="Podešavanja liste" onclick={() => (settingsOpen = true)}>
-          <span class="grid size-8 place-items-center rounded-full bg-fill">
+          <span class="grid size-8 place-items-center">
             <Icon name="ellipsis" class="size-5" />
           </span>
         </Link>

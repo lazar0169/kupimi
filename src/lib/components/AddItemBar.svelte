@@ -92,7 +92,9 @@
       if (value.trim()) add(value);
     }}
   >
-    <label class="flex h-11 flex-1 items-center gap-2 rounded-full bg-fill px-3.5">
+    <label
+      class="flex h-11 flex-1 items-center gap-2 rounded-full bg-field/90 px-3.5 shadow-[0_2px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl"
+    >
       <Icon name="plus" class="size-5 shrink-0 text-primary" />
       <input
         bind:this={input}

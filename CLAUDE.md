@@ -31,6 +31,7 @@ src/app.css           brand color and the few app tokens Konsta lacks: the only 
 ```
 pnpm dev              # http://localhost:5173, mock backend, DEMO pill opens review controls
 pnpm test             # Vitest
+pnpm test:e2e         # Playwright smoke test on its own dev server, iPhone WebKit + desktop Chromium; fails on any console error
 pnpm check            # svelte-check + tsc (typecheck)
 pnpm lint             # prettier --check + eslint (CI runs exactly this)
 pnpm format           # prettier --write

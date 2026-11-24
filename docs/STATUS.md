@@ -27,7 +27,7 @@ Nothing. Waiting for the owner's phase 1 review.
 - Not yet verified on a real iPhone: swipe-to-reveal feel, safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and Konsta popups (item, list settings) and the join/new-list dialog with the keyboard open, and the bottom add toolbar resting on the keyboard (it is `absolute` in the `visualViewport`-sized app container; Konsta's safe-area bottom padding may leave a gap above the keyboard). Desktop review cannot show these; check right after the first phase 2 deploy.
 - Suggestions update only on a full refresh (app open, resume, reconnect), not immediately after checking an item. Fix in phase 2.
 - A realtime event that arrives while a full fetch is in flight can be overwritten by the older snapshot until the next refresh. Fix in phase 2 by comparing `updated_at`.
-- No end-to-end test in CI yet (phase 2: a Playwright smoke test).
+- Playwright smoke test (`pnpm test:e2e`, `e2e/smoke.spec.ts`) runs locally against the mock backend, about 10 s; CI runs it in the `e2e` job. It walks every screen and overlay and fails on any console error. WebKit with an iPhone viewport does not reproduce the iOS keyboard or safe areas.
 - Catalog placement to review in real use: sugar and sweeteners are in "Testenine i žitarice", honey and canned ready meals in "Konzerve", smoked fish and ready salads in "Delikatesi", Toalet papir and Papirne maramice in "Kućna hemija" (following the official "papirna galanterija" grouping). Wine grape varieties (Vranac, Tamjanika…) are not separate entries yet.
 - The repo pins `pnpm@8.15.9` (the locally installed version) in `packageManager`; current pnpm is newer. Upgrade in phase 2.
 
