@@ -4,6 +4,12 @@ import App from './App.svelte';
 import { store } from '$lib/data';
 import { trackVisualViewport } from '$lib/viewport';
 
+// Konsta's dark styles key off a .dark class; follow the system setting live.
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const syncDark = () => document.documentElement.classList.toggle('dark', darkQuery.matches);
+darkQuery.addEventListener('change', syncDark);
+syncDark();
+
 trackVisualViewport();
 void store.boot();
 mount(App, { target: document.getElementById('app')! });

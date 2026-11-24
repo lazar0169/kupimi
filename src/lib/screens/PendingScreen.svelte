@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Spinner from '$lib/components/Spinner.svelte';
+  import { Block, Button, Page, Preloader } from 'konsta/svelte';
   import { demoActions, store } from '$lib/data';
 
   let checking = $state(false);
@@ -11,36 +11,20 @@
   }
 </script>
 
-<main
-  class="flex h-full flex-col items-center justify-center px-8 text-center"
-  style:padding-top="var(--kp-top-inset)"
-  style:padding-bottom="var(--kp-safe-bottom)"
->
-  <img src="/favicon.svg" alt="" class="mb-6 size-[72px] rounded-[18px] shadow-float" />
-  <h1 class="text-[26px] font-bold tracking-[-0.02em]">Nalog čeka odobrenje</h1>
-  <p class="mt-3 max-w-sm text-[16px] leading-relaxed text-label-secondary">
-    Zdravo{store.profile ? `, ${store.profile.displayName}` : ''}! Vaš nalog je napravljen. Moći ćete da
-    koristite aplikaciju čim ga administrator odobri.
-  </p>
-  <button
-    type="button"
-    class="mt-8 flex h-[52px] w-full max-w-xs items-center justify-center gap-2 rounded-full bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80"
-    onclick={check}
-  >
-    {#if checking}<Spinner />{/if}Proveri ponovo
-  </button>
-  <button
-    type="button"
-    class="mt-4 h-tap px-4 text-[17px] text-tint active:opacity-40"
-    onclick={() => store.signOut()}
-  >
-    Odjavi se
-  </button>
-  <button
-    type="button"
-    class="mt-10 rounded-full bg-fill px-4 py-2 text-[13px] text-label-secondary"
-    onclick={demoActions.approveMe}
-  >
-    Demo: odobri nalog
-  </button>
-</main>
+<Page class="flex flex-col justify-center">
+  <Block class="text-center">
+    <img src="/favicon.svg" alt="" class="mx-auto mb-6 size-20 rounded-[22px] shadow-lg" />
+    <h1 class="text-[24px] font-bold tracking-tight">Nalog čeka odobrenje</h1>
+    <p class="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-label-secondary">
+      Zdravo{store.profile ? `, ${store.profile.displayName}` : ''}! Vaš nalog je napravljen. Moći ćete da koristite
+      aplikaciju čim ga administrator odobri.
+    </p>
+  </Block>
+  <Block class="mx-auto w-full max-w-sm space-y-3">
+    <Button large rounded onclick={check}>
+      {#if checking}<Preloader class="mr-2 size-5 text-white" />{/if}Proveri ponovo
+    </Button>
+    <Button large rounded clear onclick={() => store.signOut()}>Odjavi se</Button>
+    <Button small rounded tonal class="mt-8!" onclick={demoActions.approveMe}>Demo: odobri nalog</Button>
+  </Block>
+</Page>

@@ -1,3 +1,5 @@
+import { flushSync } from 'svelte';
+
 export type Route = { name: 'lists' } | { name: 'list'; id: string } | { name: 'settings' };
 
 function parse(hash: string): Route {
@@ -19,11 +21,26 @@ class Router {
 
   constructor() {
     if (typeof window === 'undefined') return;
-    window.addEventListener('hashchange', () => (this.route = parse(location.hash)));
+    const sync = () => (this.route = parse(location.hash));
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
   }
 
+  /** Navigates with an iOS-like slide; the overview is "back", everything else "forward". */
   go(r: Route) {
-    location.hash = toHash(r);
+    const hash = toHash(r);
+    if (hash === (location.hash || '#/')) return;
+    // The transition snapshots the new screen when the callback returns, so the DOM must be
+    // updated synchronously inside it.
+    const apply = () => {
+      history.pushState(null, '', hash);
+      this.route = r;
+      flushSync();
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce) return apply();
+    document.documentElement.dataset.nav = r.name === 'lists' ? 'back' : 'forward';
+    document.startViewTransition(apply);
   }
 
   back() {

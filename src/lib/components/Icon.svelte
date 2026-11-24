@@ -12,7 +12,9 @@
     | 'close'
     | 'pencil'
     | 'trash'
-    | 'alert';
+    | 'alert'
+    | 'list'
+    | 'link';
   let { name, class: className = 'size-5' }: { name: Name; class?: string } = $props();
 </script>
 
@@ -38,6 +40,24 @@
     <path d="M5 7h14M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" stroke-width="1.9" />
   {:else if name === 'alert'}
     <path d="M12 7.5v5.5" /><circle cx="12" cy="16.6" r="0.6" fill="currentColor" />
+  {:else if name === 'list'}
+    <path d="M9 6.5h11M9 12h11M9 17.5h11" /><circle
+      cx="4.5"
+      cy="6.5"
+      r="1"
+      fill="currentColor"
+      stroke="none"
+    /><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" /><circle
+      cx="4.5"
+      cy="17.5"
+      r="1"
+      fill="currentColor"
+      stroke="none"
+    />
+  {:else if name === 'link'}
+    <path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1.3 1.3" /><path
+      d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.3-1.3"
+    />
   {:else if name === 'plus'}
     <path d="M12 5v14M5 12h14" />
   {:else if name === 'check'}

@@ -12,6 +12,7 @@ Last updated: 2026-11-20, by Lazar Manasijevic.
 - Undo ("Poništi", 5 s) after deleting an item, clearing checked items or deleting a list.
 - Invite code rotation ("Napravi novi kod"); the old code stops working.
 - One "Možda vam treba" suggestion row.
+- Design pass 2 on the Lists and List screens (no cards, text-only category headers, standard "+" menu, standard add field, slide transitions); settings and sheets still on pass 1 styling, awaiting the owner's verdict.
 - Visual redesign ("polished iOS", Craft-like restraint): green brand accent, soft-shadow cards, per-list accent colors, list cards with progress, swipe actions on items, collapsible "Kupljeno" section, floating add field; settings with a profile card, compact category chips in the item sheet, pill-style confirmations. See DECISIONS.md.
 - Catalog of about 1,550 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
 - PWA manifest, service worker for the app shell, icons, iOS meta tags.

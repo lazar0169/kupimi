@@ -148,3 +148,15 @@ Deleting an item, "Obriši kupljeno" and deleting a list show "… · Poništi" 
 ## 2026-11-20: One "Možda vam treba" suggestion row (overrides SPEC's two labels)
 
 "Vreme je za" and "Često kupujete" are merged into one row, "Možda vam treba", showing due items first, then frequent ones, up to 8 chips, all styled the same. The computation in `suggestions.ts` is unchanged. Why: the owner found the "Vreme je za" label confusing.
+
+## 2026-11-24: Design pass 2 for the Lists and List screens
+
+The owner still found pass 1 amateurish. A first attempt at pass 2 was rejected in parts: progress rings, custom asymmetric bottom buttons, and thin line icons that were unrecognizable at 15 px. Lesson: prefer standard iOS patterns over custom ideas. The current state:
+
+- **No cards around list content.** Items and lists are plain rows on the page background with inset hairlines. Structure comes from small section labels and spacing.
+- **Category headers are text only**, as in Reminders' grocery lists. Emoji remain only in the category picker of the item sheet.
+- **Lists screen:** each row has a standard green circle with a list glyph, the last change, member count, number left and a chevron. "Nova lista" and "Pridruži se kodom" live behind a standard "+" in the top right, which opens a two-item menu. Settings open from the avatar at the top left. There are no bottom buttons.
+- **List screen:** a neutral title, a thin green progress bar with "3/15", a standard rounded add field in a bottom toolbar, and a top hairline.
+- **Neutral colors:** per-list hashed accent colors were removed because they looked arbitrary. User-chosen list colors are a phase 2 candidate and need a `lists.color` column.
+- **Smaller, denser type:** 30 px titles, 16 px items, 13 px labels and meta, 46 px rows.
+- **Screen changes slide** like iOS navigation, through the View Transitions API (`router.go`). It falls back to an instant switch.

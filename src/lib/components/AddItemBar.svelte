@@ -15,7 +15,6 @@
   interface Option {
     name: string;
     normalizedName: string;
-    icon: string;
     category: string;
     status: 'open' | 'checked' | null;
   }
@@ -31,7 +30,6 @@
       return {
         name: s.name,
         normalizedName: r.normalizedName,
-        icon: r.icon,
         category: getCategory(r.categoryId).name,
         status: state === undefined ? null : state ? 'checked' : 'open',
       };
@@ -54,10 +52,10 @@
   }
 </script>
 
-<div class="relative">
+<div class="relative w-full">
   {#if focused && (options.length > 0 || hint)}
     <div
-      class="absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-card bg-surface-raised py-1 shadow-float"
+      class="absolute inset-x-0 bottom-full mb-3 overflow-hidden rounded-2xl bg-white py-1 shadow-[0_10px_40px_rgb(0_0_0/0.18)] dark:bg-[#1c1c1e]"
     >
       {#if hint}
         <p class="px-4 py-3 text-[15px] text-label-secondary">{hint}</p>
@@ -65,25 +63,19 @@
       {#each options as option (option.normalizedName)}
         <button
           type="button"
-          class="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-fill active:bg-fill"
+          class="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-fill active:bg-fill"
           onpointerdown={(e) => e.preventDefault()}
           onclick={() => add(option.name)}
         >
-          <span
-            class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-fill text-[18px]"
-            aria-hidden="true"
-          >
-            {option.icon}
-          </span>
           <span class="flex min-w-0 flex-1 items-center gap-2">
             <span class="min-w-0 flex-1">
-              <span class="block truncate">{option.name}</span>
-              <span class="block truncate text-[13px] text-label-secondary">{option.category}</span>
+              <span class="block truncate text-[17px]">{option.name}</span>
+              <span class="block truncate text-[12px] text-label-tertiary">{option.category}</span>
             </span>
             {#if option.status === 'open'}
               <span class="rounded-full bg-fill px-2 py-0.5 text-[12px] text-label-secondary">na listi</span>
             {:else if option.status === 'checked'}
-              <span class="rounded-full bg-tint-soft px-2 py-0.5 text-[12px] font-medium text-tint">
+              <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
                 vrati
               </span>
             {/if}
@@ -94,19 +86,14 @@
   {/if}
 
   <form
-    class="flex items-center gap-2 px-3 pt-1"
+    class="relative flex w-full items-center"
     onsubmit={(e) => {
       e.preventDefault();
       if (value.trim()) add(value);
     }}
   >
-    <label class="flex h-[52px] flex-1 items-center gap-3 rounded-full bg-surface pr-4 pl-2 shadow-float">
-      <span
-        class="grid size-9 shrink-0 place-items-center rounded-full text-white"
-        style:background="var(--list-accent, var(--kp-tint))"
-      >
-        <Icon name="plus" class="size-5" />
-      </span>
+    <label class="flex h-11 flex-1 items-center gap-2 rounded-full bg-fill px-3.5">
+      <Icon name="plus" class="size-5 shrink-0 text-primary" />
       <input
         bind:this={input}
         bind:value

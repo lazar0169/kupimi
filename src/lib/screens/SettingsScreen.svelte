@@ -1,66 +1,55 @@
 <script lang="ts">
-  import Field from '$lib/components/Field.svelte';
-  import Group from '$lib/components/Group.svelte';
-  import Icon from '$lib/components/Icon.svelte';
-  import NavButton from '$lib/components/NavButton.svelte';
-  import Row from '$lib/components/Row.svelte';
-  import Screen from '$lib/components/Screen.svelte';
+  import { Block, BlockFooter, BlockTitle, List, ListButton, ListInput, ListItem, Navbar, NavbarBackLink, Page } from 'konsta/svelte';
   import { connection, store } from '$lib/data';
   import { router } from '$lib/router.svelte';
 
   let name = $state(store.profile?.displayName ?? '');
-  const dirty = $derived(name.trim() !== '' && name.trim() !== store.profile?.displayName);
 
-  function save(e?: Event) {
-    e?.preventDefault();
-    if (dirty) void store.updateDisplayName(name);
+  function save() {
+    const trimmed = name.trim();
+    if (trimmed && trimmed !== store.profile?.displayName) void store.updateDisplayName(trimmed);
   }
 </script>
 
-<Screen title="Podešavanja">
-  {#snippet leading()}
-    <NavButton class="-ml-1" onclick={() => router.back()}>
-      <Icon name="chevron-left" class="size-6" />Liste
-    </NavButton>
-  {/snippet}
-  {#snippet trailing()}
-    {#if dirty}
-      <NavButton class="font-semibold" disabled={!connection.online} onclick={save}>Sačuvaj</NavButton>
-    {/if}
-  {/snippet}
+<Page>
+  <Navbar title="Podešavanja" large transparent centerTitle>
+    {#snippet left()}
+      <NavbarBackLink showText text="Liste" onclick={() => router.back()} />
+    {/snippet}
+  </Navbar>
 
-  <div class="mx-gutter mb-6 flex items-center gap-4 rounded-card bg-surface p-4 shadow-card">
-    <span
-      class="grid size-14 shrink-0 place-items-center rounded-full bg-tint-soft text-[22px] font-semibold text-tint"
-      aria-hidden="true"
-    >
-      {(store.profile?.displayName ?? '?').charAt(0).toUpperCase()}
-    </span>
-    <span class="min-w-0">
-      <span class="block truncate text-[19px] font-semibold">{store.profile?.displayName}</span>
-      <span class="block truncate text-[14px] text-label-secondary">{store.profile?.email}</span>
-    </span>
-  </div>
+  <List strong inset>
+    <ListItem>
+      {#snippet media()}
+        <span class="grid size-12 place-items-center rounded-full bg-primary text-[20px] font-semibold text-white">
+          {(store.profile?.displayName ?? '?').charAt(0).toUpperCase()}
+        </span>
+      {/snippet}
+      {#snippet title()}<span class="text-[19px] font-semibold">{store.profile?.displayName}</span>{/snippet}
+      {#snippet subtitle()}{store.profile?.email}{/snippet}
+    </ListItem>
+  </List>
 
-  <form onsubmit={save}>
-    <Group header="Profil" footer="Ostali članovi vaših lista vide ovo ime.">
-      <Field
-        bind:value={name}
-        label="Ime"
-        disabled={!connection.online}
-        autocomplete="name"
-        enterkeyhint="done"
-        onblur={() => save()}
-      />
-    </Group>
-  </form>
+  <BlockTitle>Profil</BlockTitle>
+  <List strong inset>
+    <ListInput
+      label="Ime"
+      type="text"
+      bind:value={name}
+      disabled={!connection.online}
+      autocomplete="name"
+      onblur={save}
+      onchange={save}
+    />
+  </List>
+  <BlockFooter>Ostali članovi vaših lista vide ovo ime.</BlockFooter>
 
-  <Group>
-    <Row tone="danger" onclick={() => store.signOut()}>Odjavi se</Row>
-  </Group>
+  <List strong inset>
+    <ListButton class="text-danger!" onclick={() => store.signOut()}>Odjavi se</ListButton>
+  </List>
 
-  <div class="flex flex-col items-center gap-2 px-gutter pt-2 pb-6">
-    <img src="/favicon.svg" alt="" class="size-9 rounded-[10px] opacity-90" />
+  <Block class="flex flex-col items-center gap-2 text-center">
+    <img src="/favicon.svg" alt="" class="size-10 rounded-[11px]" />
     <p class="text-[13px] text-label-tertiary">Kupimi · v{__APP_VERSION__}</p>
-  </div>
-</Screen>
+  </Block>
+</Page>

@@ -23,7 +23,6 @@ src/lib/components/   shared UI; components/ui/ is shadcn-svelte (copied in, edi
 src/lib/suggestions/  "Vreme je za" / "Često kupujete"
 src/lib/time/         relative time, clock tick, Serbian plurals
 src/app.css           design tokens: the only place colors, radii, shadows and spacing are defined
-src/lib/listColor.ts  per-list accent color (hash of the list id onto --kp-list-* tokens)
 ```
 
 ## Commands
