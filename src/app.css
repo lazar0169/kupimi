@@ -9,6 +9,8 @@
   /* Konsta derives every primary shade from this one value. Matches the app icon. */
   --color-brand-primary: #1f9d4c;
   --color-danger: #ff3b30;
+  /* iOS systemGray: the neutral swipe action beside the red one. */
+  --color-action-neutral: #8e8e93;
 }
 
 :root {
@@ -18,6 +20,7 @@
   --kp-fill: rgb(118 118 128 / 0.12);
   --kp-warning-bg: #fff3dd;
   --kp-warning-fg: #7a4300;
+  --kp-popover: #fff;
 }
 
 /* Konsta's dark variant is class-based; main.ts toggles .dark from prefers-color-scheme. */
@@ -27,6 +30,7 @@
   --kp-fill: rgb(118 118 128 / 0.24);
   --kp-warning-bg: #3a2a10;
   --kp-warning-fg: #ffcf7a;
+  --kp-popover: #1c1c1e;
 }
 
 @theme inline {
@@ -35,6 +39,7 @@
   --color-fill: var(--kp-fill);
   --color-warning-bg: var(--kp-warning-bg);
   --color-warning-fg: var(--kp-warning-fg);
+  --color-popover: var(--kp-popover);
 }
 
 @layer base {

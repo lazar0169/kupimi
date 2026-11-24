@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { Block, BlockFooter, Button, List, ListInput, Page, Preloader, Segmented, SegmentedButton } from 'konsta/svelte';
+  import {
+    Block,
+    BlockFooter,
+    Button,
+    List,
+    ListInput,
+    Page,
+    Preloader,
+    Segmented,
+    SegmentedButton,
+  } from 'konsta/svelte';
   import { connection, store } from '$lib/data';
 
   let mode = $state<'login' | 'register'>('login');
@@ -38,14 +48,22 @@
   <Block class="mt-8! mb-4!">
     <Segmented strong rounded>
       <SegmentedButton active={mode === 'login'} onclick={() => setMode('login')}>Prijava</SegmentedButton>
-      <SegmentedButton active={mode === 'register'} onclick={() => setMode('register')}>Registracija</SegmentedButton>
+      <SegmentedButton active={mode === 'register'} onclick={() => setMode('register')}>
+        Registracija
+      </SegmentedButton>
     </Segmented>
   </Block>
 
   <form onsubmit={submit}>
     <List strong inset class="my-4!">
       {#if mode === 'register'}
-        <ListInput label="Ime" type="text" placeholder="Kako da vas zovemo" bind:value={name} autocomplete="name" />
+        <ListInput
+          label="Ime"
+          type="text"
+          placeholder="Kako da vas zovemo"
+          bind:value={name}
+          autocomplete="name"
+        />
       {/if}
       <ListInput
         label="Email"
@@ -69,7 +87,7 @@
     {/if}
 
     <Block>
-      <Button large rounded type="submit" disabled={!valid || busy || !connection.online} onclick={submit}>
+      <Button large rounded type="submit" disabled={!valid || busy || !connection.online}>
         {#if busy}<Preloader class="mr-2 size-5 text-white" />{/if}
         {mode === 'login' ? 'Prijavi se' : 'Napravi nalog'}
       </Button>

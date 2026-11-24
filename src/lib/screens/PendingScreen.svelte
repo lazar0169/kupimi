@@ -16,8 +16,8 @@
     <img src="/favicon.svg" alt="" class="mx-auto mb-6 size-20 rounded-[22px] shadow-lg" />
     <h1 class="text-[24px] font-bold tracking-tight">Nalog čeka odobrenje</h1>
     <p class="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-label-secondary">
-      Zdravo{store.profile ? `, ${store.profile.displayName}` : ''}! Vaš nalog je napravljen. Moći ćete da koristite
-      aplikaciju čim ga administrator odobri.
+      Zdravo{store.profile ? `, ${store.profile.displayName}` : ''}! Vaš nalog je napravljen. Moći ćete da
+      koristite aplikaciju čim ga administrator odobri.
     </p>
   </Block>
   <Block class="mx-auto w-full max-w-sm space-y-3">

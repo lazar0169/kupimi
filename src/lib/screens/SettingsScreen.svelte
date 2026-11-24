@@ -1,5 +1,16 @@
 <script lang="ts">
-  import { Block, BlockFooter, BlockTitle, List, ListButton, ListInput, ListItem, Navbar, NavbarBackLink, Page } from 'konsta/svelte';
+  import {
+    Block,
+    BlockFooter,
+    BlockTitle,
+    List,
+    ListButton,
+    ListInput,
+    ListItem,
+    Navbar,
+    NavbarBackLink,
+    Page,
+  } from 'konsta/svelte';
   import { connection, store } from '$lib/data';
   import { router } from '$lib/router.svelte';
 
@@ -21,7 +32,9 @@
   <List strong inset>
     <ListItem>
       {#snippet media()}
-        <span class="grid size-12 place-items-center rounded-full bg-primary text-[20px] font-semibold text-white">
+        <span
+          class="grid size-12 place-items-center rounded-full bg-primary text-[20px] font-semibold text-white"
+        >
           {(store.profile?.displayName ?? '?').charAt(0).toUpperCase()}
         </span>
       {/snippet}

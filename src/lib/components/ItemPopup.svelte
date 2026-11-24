@@ -53,14 +53,22 @@
       {#snippet right()}
         <Link
           class="font-semibold {!name.trim() || !connection.online ? 'pointer-events-none opacity-30' : ''}"
-          onclick={save}>Sačuvaj</Link
+          onclick={save}
         >
+          Sačuvaj
+        </Link>
       {/snippet}
     </Navbar>
 
     <List strong inset>
       <ListInput label="Naziv" type="text" bind:value={name} autocomplete="off" />
-      <ListInput label="Količina" type="text" placeholder="npr. 2 kg" bind:value={quantity} autocomplete="off" />
+      <ListInput
+        label="Količina"
+        type="text"
+        placeholder="npr. 2 kg"
+        bind:value={quantity}
+        autocomplete="off"
+      />
       <ListInput label="Napomena" type="text" placeholder="opciono" bind:value={note} autocomplete="off" />
     </List>
 
@@ -78,7 +86,10 @@
     <BlockFooter>Ova stavka će ubuduće ići u izabranu kategoriju na ovoj listi.</BlockFooter>
 
     <List strong inset class="mb-10">
-      <ListButton class="text-danger! {connection.online ? '' : 'pointer-events-none opacity-30'}" onclick={remove}>
+      <ListButton
+        class="text-danger! {connection.online ? '' : 'pointer-events-none opacity-30'}"
+        onclick={remove}
+      >
         Obriši stavku
       </ListButton>
     </List>

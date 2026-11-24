@@ -77,13 +77,19 @@
     <BlockTitle>Pozovi</BlockTitle>
     <List strong inset>
       <ListItem>
-        {#snippet title()}<span class="font-mono text-[22px] font-semibold tracking-[0.14em]">{code}</span>{/snippet}
+        {#snippet title()}<span class="font-mono text-[22px] font-semibold tracking-[0.14em]">
+            {code}
+          </span>{/snippet}
       </ListItem>
-      <ListButton class={dim(!list.inviteCode)} onclick={copyCode}>{copied ? 'Kopirano ✓' : 'Kopiraj kod'}</ListButton>
+      <ListButton class={dim(!list.inviteCode)} onclick={copyCode}>
+        {copied ? 'Kopirano ✓' : 'Kopiraj kod'}
+      </ListButton>
       {#if canShare}
         <ListButton class={dim(!list.inviteCode)} onclick={shareCode}>Podeli kod</ListButton>
       {/if}
-      <ListButton class={dim(busy || !list.inviteCode)} onclick={() => (confirmRotate = true)}>Napravi novi kod</ListButton>
+      <ListButton class={dim(busy || !list.inviteCode)} onclick={() => (confirmRotate = true)}>
+        Napravi novi kod
+      </ListButton>
     </List>
     <BlockFooter>
       Ko unese ovaj kod postaje član liste i može sve da menja. Novi kod poništava stari; postojeći članovi
@@ -106,8 +112,10 @@
                 onclick={() => {
                   removing = m;
                   confirmRemove = true;
-                }}>Ukloni</Link
+                }}
               >
+                Ukloni
+              </Link>
             {/if}
           {/snippet}
         </ListItem>
@@ -118,10 +126,14 @@
       <ListButton class="text-danger! {dim(busy || isLast)}" onclick={() => (confirmLeave = true)}>
         Napusti listu
       </ListButton>
-      <ListButton class="text-danger! {dim(busy)}" onclick={() => (confirmDelete = true)}>Obriši listu</ListButton>
+      <ListButton class="text-danger! {dim(busy)}" onclick={() => (confirmDelete = true)}>
+        Obriši listu
+      </ListButton>
     </List>
     {#if isLast}
-      <BlockFooter class="mb-10">Vi ste jedini član, pa listu ne možete napustiti. Možete je obrisati.</BlockFooter>
+      <BlockFooter class="mb-10">
+        Vi ste jedini član, pa listu ne možete napustiti. Možete je obrisati.
+      </BlockFooter>
     {/if}
   </Page>
 </Popup>
@@ -152,7 +164,8 @@
 />
 <ConfirmActions
   bind:open={confirmRemove}
-  message="{removing?.displayName ?? ''} više neće videti ovu listu. Može da se vrati ako ponovo unese kod; napravite novi kod da biste to sprečili."
+  message="{removing?.displayName ??
+    ''} više neće videti ovu listu. Može da se vrati ako ponovo unese kod; napravite novi kod da biste to sprečili."
   confirmLabel="Ukloni člana"
   disabled={!connection.online}
   onconfirm={() => removing && void store.removeMember(list, removing.userId)}

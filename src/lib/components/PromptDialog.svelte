@@ -14,7 +14,7 @@
   }
   let {
     open = $bindable(),
-    title,
+    title: heading,
     message,
     placeholder,
     confirmLabel,
@@ -44,7 +44,9 @@
   }
 </script>
 
-<Dialog opened={open} {title} onBackdropClick={() => (open = false)}>
+<!-- Title as a snippet: Konsta 5.5.0 Dialog calls an unimported printText() for string titles. -->
+<Dialog opened={open} onBackdropClick={() => (open = false)}>
+  {#snippet title()}{heading}{/snippet}
   {#if message}<p class="mb-3">{message}</p>{/if}
   <form onsubmit={submit}>
     <input

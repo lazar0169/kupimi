@@ -15,7 +15,7 @@
 <KonstaApp
   theme="ios"
   safeAreas
-  class="mx-auto max-w-2xl min-h-0! overflow-hidden"
+  class="mx-auto min-h-0! max-w-2xl overflow-hidden"
   style="height: var(--app-height, 100dvh)"
 >
   {#if store.phase === 'booting'}

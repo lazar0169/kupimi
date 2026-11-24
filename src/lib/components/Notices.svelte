@@ -11,11 +11,13 @@
 <!-- Global connection state; sits at the bottom so it never covers navigation. -->
 {#if offline}
   <div
-    class="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4"
+    class="pointer-events-none absolute inset-x-0 z-30 flex justify-center px-4"
     style:bottom="calc(var(--k-safe-area-bottom) + 88px)"
     role="status"
   >
-    <div class="rounded-full bg-warning-bg px-4 py-2 text-center text-[13px] leading-tight text-warning-fg shadow-lg">
+    <div
+      class="rounded-full bg-warning-bg px-4 py-2 text-center text-[13px] leading-tight text-warning-fg shadow-lg"
+    >
       <b>Nema interneta</b>
       {#if store.lastSyncAt && store.phase === 'ready'}
         · poslednje stanje od {clockTime(store.lastSyncAt)} · izmene nisu moguće
@@ -48,8 +50,10 @@
         const retry = error.retry;
         store.dismissError(error.id);
         retry?.();
-      }}>Pokušaj ponovo</Button
+      }}
     >
+      Pokušaj ponovo
+    </Button>
   {/if}
 </Notification>
 
@@ -64,7 +68,9 @@
         const notice = store.undoNotice;
         store.dismissUndo();
         notice?.undo();
-      }}>Poništi</Button
+      }}
     >
+      Poništi
+    </Button>
   {/snippet}
 </Toast>

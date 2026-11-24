@@ -83,7 +83,7 @@
   >
     <button
       type="button"
-      class="flex flex-1 flex-col items-center justify-center gap-0.5 bg-[#8e8e93] text-[12px] font-medium text-white"
+      class="flex flex-1 flex-col items-center justify-center gap-0.5 bg-action-neutral text-[12px] font-medium text-white"
       tabindex={open ? 0 : -1}
       onclick={() => action(() => onedit(item))}
     >
@@ -115,17 +115,14 @@
       onclick={tap}
     >
       <span
-        class="check grid size-[22px] shrink-0 place-items-center rounded-full border-[1.5px]"
+        class="check grid shrink-0 place-items-center rounded-full border-[1.5px]"
         class:checked={item.checked}
         aria-hidden="true"
       >
         {#if item.checked}<Icon name="check" class="size-3 text-white" />{/if}
       </span>
       <span class="min-w-0 flex-1">
-        <span
-          class="name block truncate text-[17px] leading-snug"
-          class:done={item.checked}
-        >
+        <span class="name block truncate text-[17px] leading-snug" class:done={item.checked}>
           {item.name}
           {#if item.quantity}<span class="ml-1.5 text-[15px] text-label-secondary">{item.quantity}</span>{/if}
         </span>

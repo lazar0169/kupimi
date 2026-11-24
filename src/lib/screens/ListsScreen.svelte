@@ -94,14 +94,18 @@
       onclick={() => {
         addMenu = false;
         creating = true;
-      }}>Nova lista</ActionsButton
+      }}
     >
+      Nova lista
+    </ActionsButton>
     <ActionsButton
       onclick={() => {
         addMenu = false;
         joining = true;
-      }}>Pridruži se kodom</ActionsButton
+      }}
     >
+      Pridruži se kodom
+    </ActionsButton>
   </ActionsGroup>
   <ActionsGroup>
     <ActionsButton bold onclick={() => (addMenu = false)}>Otkaži</ActionsButton>

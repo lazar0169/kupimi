@@ -160,3 +160,11 @@ The owner still found pass 1 amateurish. A first attempt at pass 2 was rejected 
 - **Neutral colors:** per-list hashed accent colors were removed because they looked arbitrary. User-chosen list colors are a phase 2 candidate and need a `lists.color` column.
 - **Smaller, denser type:** 30 px titles, 16 px items, 13 px labels and meta, 46 px rows.
 - **Screen changes slide** like iOS navigation, through the View Transitions API (`router.go`). It falls back to an instant switch.
+
+## 2026-11-24: The whole UI moves to Konsta UI (supersedes parts of both design passes)
+
+Every screen and overlay uses Konsta UI's Svelte components with the iOS theme: `Page`, large `Navbar`, inset `List`s, `Popup` for the item and list settings, `Actions` for menus and destructive confirmations, `Dialog` for new list and join by code, `Toast` for undo, `Notification` for errors. shadcn-svelte (Drawer, Button, Input, Label) and the hand-written Screen, Sheet, Row, Spinner, OfflineBanner and UndoToast components were removed. Only what Konsta does not offer stays custom: the swipeable item row, the add field with autocomplete, the suggestion row and the offline notice.
+
+Alternatives: keep hand-building iOS patterns on shadcn-svelte. Why: both design passes showed that custom takes on iOS patterns look amateurish, and the lesson of pass 2 was to prefer standard iOS patterns; Konsta implements them as a library.
+
+What this supersedes: soft-shadow cards, floating pill buttons and the token-driven spacing, radii and type scale of the 2026-11-20 entry, and the exact sizes of pass 2. Konsta's defaults now set those. `src/app.css` keeps only the brand color and the few colors Konsta lacks.

@@ -21,8 +21,10 @@
       onclick={() => {
         open = false;
         onconfirm();
-      }}>{confirmLabel}</ActionsButton
+      }}
     >
+      {confirmLabel}
+    </ActionsButton>
   </ActionsGroup>
   <ActionsGroup>
     <ActionsButton bold onclick={() => (open = false)}>Otkaži</ActionsButton>

@@ -1,5 +1,16 @@
 <script lang="ts">
-  import { BlockFooter, BlockTitle, Link, List, ListButton, ListItem, Navbar, Page, Popup, Toggle } from 'konsta/svelte';
+  import {
+    BlockFooter,
+    BlockTitle,
+    Link,
+    List,
+    ListButton,
+    ListItem,
+    Navbar,
+    Page,
+    Popup,
+    Toggle,
+  } from 'konsta/svelte';
   import { demo, demoActions, DEMO_JOIN_CODE, store, type DemoNetwork } from '$lib/data';
   import { router } from '$lib/router.svelte';
   import Icon from './Icon.svelte';
@@ -56,11 +67,15 @@
       <List strong inset>
         <ListButton
           class={!currentList || demo.offline ? 'pointer-events-none opacity-30' : ''}
-          onclick={() => currentList && demoActions.otherMemberEdits(currentList)}>Neko drugi menja ovu listu</ListButton
+          onclick={() => currentList && demoActions.otherMemberEdits(currentList)}
         >
+          Neko drugi menja ovu listu
+        </ListButton>
       </List>
       <BlockFooter>
-        {currentList ? 'Promena stiže kao da ju je napravio drugi član.' : 'Otvorite deljenu listu da biste ovo probali.'}
+        {currentList
+          ? 'Promena stiže kao da ju je napravio drugi član.'
+          : 'Otvorite deljenu listu da biste ovo probali.'}
         Kod za listu „Rođendan“: <b>{DEMO_JOIN_CODE}</b>
       </BlockFooter>
     {/if}

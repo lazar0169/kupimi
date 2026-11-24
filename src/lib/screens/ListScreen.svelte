@@ -125,7 +125,9 @@
             {group.items.length}
           </span>
         </BlockTitle>
-        <div class="items relative z-10 mx-4 my-2 overflow-hidden rounded-3xl bg-ios-light-surface-1 dark:bg-ios-dark-surface-1">
+        <div
+          class="items relative z-10 mx-4 my-2 overflow-hidden rounded-3xl bg-ios-light-surface-1 dark:bg-ios-dark-surface-1"
+        >
           {#each group.items as item (item.id)}
             <div animate:flip={{ duration: 280 }} out:slide={{ duration: 220 }}>
               <ItemRow {item} ontoggle={toggle} onedit={edit} />
@@ -149,12 +151,16 @@
         </button>
         <Link
           class="ml-auto text-[15px] font-normal {connection.online ? '' : 'pointer-events-none opacity-30'}"
-          onclick={() => (confirmClear = true)}>Obriši kupljeno</Link
+          onclick={() => (confirmClear = true)}
         >
+          Obriši kupljeno
+        </Link>
       </BlockTitle>
       {#if showDone}
         <div transition:slide={{ duration: 220 }}>
-          <div class="items relative z-10 mx-4 my-2 overflow-hidden rounded-3xl bg-ios-light-surface-1 dark:bg-ios-dark-surface-1">
+          <div
+            class="items relative z-10 mx-4 my-2 overflow-hidden rounded-3xl bg-ios-light-surface-1 dark:bg-ios-dark-surface-1"
+          >
             {#each done as item (item.id)}
               <div animate:flip={{ duration: 280 }}>
                 <ItemRow {item} ontoggle={toggle} onedit={edit} />
@@ -164,11 +170,12 @@
         </div>
       {/if}
     {/if}
-
-    <Toolbar class="fixed! bottom-0 left-0 w-full" innerClass="w-full!">
-      <AddItemBar {listId} />
-    </Toolbar>
   </Page>
+
+  <!-- Absolute in the app container, which follows visualViewport: a fixed bar would sit behind the iOS keyboard. -->
+  <Toolbar class="absolute! bottom-0 left-0" innerClass="w-full!">
+    <AddItemBar {listId} />
+  </Toolbar>
 
   <ItemPopup bind:open={editOpen} item={editing} />
   <ListPopup bind:open={settingsOpen} {list} />
