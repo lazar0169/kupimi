@@ -62,7 +62,7 @@
   </List>
 
   <Block class="flex flex-col items-center gap-2 text-center">
-    <img src="/favicon.svg" alt="" class="size-10 rounded-[11px]" />
+    <img src="{import.meta.env.BASE_URL}favicon.svg" alt="" class="size-10 rounded-[11px]" />
     <p class="text-[13px] text-label-tertiary">Kupimi · v{__APP_VERSION__}</p>
   </Block>
 </Page>

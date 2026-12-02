@@ -1,30 +1,12 @@
-/**
- * The only module UI code may import for data. Swapping MockBackend for the Supabase backend
- * (phase 2) happens here and nowhere else.
- */
-import { MockBackend } from './mock/backend';
+/** The only module UI code may import for data. */
 import { Store } from './store.svelte';
+import { SupabaseBackend } from './supabase';
 
-const backend = new MockBackend();
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+if (!url || !key) throw new Error('VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set (see README)');
 
-export const store = new Store(backend);
+export const store = new Store(new SupabaseBackend(url, key));
 export { connection } from './connection.svelte';
 export type { AddResult, ItemEdit, Phase, UndoNotice, WriteError } from './store.svelte';
 export type { Item, List, Member, Profile, Purchase } from './types';
-
-/** Phase 1 review tooling; removed together with the mock. */
-export { demo, type DemoNetwork } from './mock/demo.svelte';
-export { DEMO_JOIN_CODE } from './mock/db';
-export const demoActions = {
-  setOffline: (offline: boolean) => backend.setOffline(offline),
-  approveMe: () => {
-    backend.approveCurrentUser();
-    void store.refresh();
-  },
-  otherMemberEdits: (listId: string) => backend.simulateOtherMember(listId),
-  reset: async () => {
-    await store.signOut();
-    backend.reset();
-    location.reload();
-  },
-};

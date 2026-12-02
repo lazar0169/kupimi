@@ -1,6 +1,5 @@
 <script lang="ts">
   import { App as KonstaApp } from 'konsta/svelte';
-  import DemoPanel from '$lib/components/DemoPanel.svelte';
   import Notices from '$lib/components/Notices.svelte';
   import { router } from '$lib/router.svelte';
   import { store } from '$lib/data';
@@ -33,5 +32,4 @@
   {/if}
 
   <Notices />
-  <DemoPanel />
 </KonstaApp>

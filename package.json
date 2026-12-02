@@ -17,6 +17,7 @@
     "generate-icons": "pwa-assets-generator"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "dexie": "4.4.7",
     "konsta": "5.5.0"
   },

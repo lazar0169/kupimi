@@ -81,6 +81,7 @@ export class Store {
   private unsubscribe: (() => void) | null = null;
   private realtimeUp = false;
   private refreshing: Promise<void> | null = null;
+  private signingOut = false;
   private errorSeq = 0;
 
   constructor(
@@ -95,6 +96,9 @@ export class Store {
   // ---------- session ----------
 
   async boot(): Promise<void> {
+    this.backend.onSignedOut(() => {
+      if (this.session && !this.signingOut) void this.signOut();
+    });
     const session = await this.backend.getSession();
     if (session) await this.startSession(session);
     else this.phase = 'signedOut';
@@ -125,9 +129,10 @@ export class Store {
   }
 
   async signOut(): Promise<void> {
+    this.signingOut = true;
     this.stopRealtime();
     connection.stop();
-    await this.backend.signOut();
+    await this.backend.signOut().finally(() => (this.signingOut = false));
     this.cache?.close();
     this.cache = null;
     await Cache.clearAll().catch((e) => console.warn('cache clear failed', e));

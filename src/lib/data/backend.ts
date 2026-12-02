@@ -4,7 +4,7 @@ import type { Change, Item, ItemPatch, List, NewItem, Profile, Session, Snapshot
 export type RealtimeStatus = 'connected' | 'disconnected';
 
 /**
- * The server boundary. Phase 1 ships an in-memory mock; phase 2 implements this with supabase-js.
+ * The server boundary, implemented with supabase-js in `supabase.ts`.
  * Every network method takes an AbortSignal and throws AppError. Only the store calls this.
  */
 export interface Backend {
@@ -13,6 +13,8 @@ export interface Backend {
   signIn(email: string, password: string, signal: AbortSignal): Promise<Session>;
   signUp(displayName: string, email: string, password: string, signal: AbortSignal): Promise<Session>;
   signOut(): Promise<void>;
+  /** Called when the server ends the session (refresh token revoked or expired, sign-out elsewhere). */
+  onSignedOut(callback: () => void): void;
 
   fetchProfile(signal: AbortSignal): Promise<Profile>;
   updateDisplayName(displayName: string, signal: AbortSignal): Promise<void>;

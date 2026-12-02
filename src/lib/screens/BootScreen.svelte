@@ -4,7 +4,7 @@
 </script>
 
 <Page class="flex flex-col items-center justify-center">
-  <img src="/favicon.svg" alt="" class="mb-6 size-20 rounded-[22px] shadow-lg" />
+  <img src="{import.meta.env.BASE_URL}favicon.svg" alt="" class="mb-6 size-20 rounded-[22px] shadow-lg" />
   {#if connection.online}
     <Preloader />
   {:else}

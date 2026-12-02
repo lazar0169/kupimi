@@ -24,6 +24,7 @@ function fakeBackend(snapshot: Snapshot) {
     signIn: vi.fn(),
     signUp: vi.fn(),
     signOut: vi.fn(async () => {}),
+    onSignedOut: vi.fn(),
     fetchProfile: vi.fn(async () => ({ id: ME, email: 'me@x.rs', displayName: 'Ja', approved: true })),
     updateDisplayName: vi.fn(),
     fetchSnapshot: vi.fn(async () => structuredClone(snapshot)),

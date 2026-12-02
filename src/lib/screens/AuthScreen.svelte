@@ -40,7 +40,11 @@
 
 <Page>
   <div class="pt-[calc(var(--k-safe-area-top)+56px)] text-center">
-    <img src="/favicon.svg" alt="" class="mx-auto mb-4 size-20 rounded-[22px] shadow-lg" />
+    <img
+      src="{import.meta.env.BASE_URL}favicon.svg"
+      alt=""
+      class="mx-auto mb-4 size-20 rounded-[22px] shadow-lg"
+    />
     <h1 class="text-[28px] font-bold tracking-tight">Kupimi</h1>
     <p class="mt-1 text-[15px] text-label-secondary">Zajednička lista za kupovinu</p>
   </div>
@@ -93,8 +97,4 @@
       </Button>
     </Block>
   </form>
-
-  <BlockFooter class="mt-8! text-center">
-    Demo (faza 1): demo@kupimi.rs / demo1234<br />Nalog koji čeka odobrenje: novi@kupimi.rs / demo1234
-  </BlockFooter>
 </Page>
