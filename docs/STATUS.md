@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02, by Lazar Manasijevic.
 
-## Done: phase 2 backend (local stack verified; first production deploy pending)
+## Done: phase 2 backend, live at https://kupimi.manasijevic.com
 
 - Supabase migration `supabase/migrations/20261202185716_schema.sql`: per-list schema, triggers (`updated_at`, audit fields from `auth.uid()`, `last_activity_*`, purchases with the 10-minute undo window), RLS on every table with `is_approved()` / `is_list_member()` / `shares_list()`, column-level grants (no `approved` or `email` writes, no hard deletes), RPCs `create_list`, `join_list` (rate limit that survives failed attempts), `remove_member`, `rotate_invite_code`, `keepalive`, and the realtime publication.
 - 52 pgTAP tests in `supabase/tests/database/rls.test.sql`: the spec's list adapted to lists, plus grants, undo, purchases, rotation, last member, anon.
@@ -25,7 +25,7 @@ Last updated: 2026-12-02, by Lazar Manasijevic.
 
 ## In progress
 
-First production deploy. Waiting on the owner's one-time steps in the README ("Production setup"): GitHub Pages (the repo is private, so it needs a paid plan or a public repo), the three Supabase auth settings, and later DNS.
+Nothing. Production is live: migrations applied, Pages on the custom domain (Cloudflare DNS only, GitHub certificate, Enforce HTTPS), production auth settings done (email confirmation off). Next: the owner signs up, approves the account in `profiles`, and checks the app on an iPhone.
 
 ## Known limitations and things to verify
 
@@ -38,7 +38,7 @@ First production deploy. Waiting on the owner's one-time steps in the README ("P
 
 ## Next steps
 
-1. Owner: production setup steps in the README, then push to master and watch `deploy.yml`.
+1. Owner: set the minimum password length to 8 in the dashboard (production still has 6; the client already enforces 8).
 2. First real-device pass on an iPhone (see the list above), then fix what it finds.
 3. Realtime vs. full fetch race: compare `updated_at` before applying an older snapshot row.
 4. Suggestions recompute after checking an item, not only on a full refresh.
