@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Kupimi
 
 Shared grocery-list PWA for households, mostly used on iPhone from the home screen. UI is Serbian (Latin script, ekavica); code, comments and docs are English.
@@ -30,13 +34,18 @@ src/lib/listColor.ts  per-list accent color (hash of the list id onto --kp-list-
 
 ```
 pnpm dev              # http://localhost:5173, mock backend, DEMO pill opens review controls
-pnpm test             # Vitest
+pnpm test             # Vitest (tests live next to code as src/**/*.test.ts)
+pnpm test src/lib/catalog/search.test.ts   # one file; add `-t "<name>"` for one test
+pnpm test:watch
 pnpm check            # svelte-check + tsc (typecheck)
 pnpm lint             # prettier --check + eslint (CI runs exactly this)
 pnpm format           # prettier --write
 pnpm build
 pnpm generate-icons   # PWA icons from public/favicon.svg
 ```
+
+pnpm only (Node 24, `.nvmrc`); never npm (a stray `package-lock.json` is not part of the repo). CI runs lint, check, test, build in that order.
+Demo logins (mock only): `demo@kupimi.rs` / `demo1234` (approved, three lists), `novi@kupimi.rs` / `demo1234` (awaiting approval).
 
 Phase 2 (not yet present): `supabase start`, `supabase test db`, `supabase migration new <name>`.
 
