@@ -1,124 +1,116 @@
 <script lang="ts">
+  import {
+    Actions,
+    ActionsButton,
+    ActionsGroup,
+    Block,
+    Link,
+    List,
+    ListItem,
+    Navbar,
+    Page,
+    Preloader,
+  } from 'konsta/svelte';
   import Icon from '$lib/components/Icon.svelte';
   import LastChange from '$lib/components/LastChange.svelte';
-  import NavButton from '$lib/components/NavButton.svelte';
-  import PromptSheet from '$lib/components/PromptSheet.svelte';
-  import Screen from '$lib/components/Screen.svelte';
-  import Spinner from '$lib/components/Spinner.svelte';
+  import PromptDialog from '$lib/components/PromptDialog.svelte';
   import { connection, store } from '$lib/data';
-  import { listColor } from '$lib/listColor';
   import { router } from '$lib/router.svelte';
   import { plural } from '$lib/time/plural';
 
+  let addMenu = $state(false);
   let creating = $state(false);
   let joining = $state(false);
 
-  const counts = $derived.by(() => {
-    const c: Record<string, { open: number; total: number }> = {};
-    for (const i of store.items) {
-      const x = (c[i.listId] ??= { open: 0, total: 0 });
-      x.total++;
-      if (!i.checked) x.open++;
-    }
+  const openCounts = $derived.by(() => {
+    const c: Record<string, number> = {};
+    for (const i of store.items) if (!i.checked) c[i.listId] = (c[i.listId] ?? 0) + 1;
     return c;
   });
 
   const initial = $derived((store.profile?.displayName ?? '?').charAt(0).toUpperCase());
 </script>
 
-<Screen title="Liste">
-  {#snippet trailing()}
-    <NavButton aria-label="Podešavanja" onclick={() => router.go({ name: 'settings' })}>
-      <span
-        class="grid size-8 place-items-center rounded-full bg-surface text-[14px] font-semibold text-label shadow-card"
+<Page>
+  <Navbar title="Liste" large transparent centerTitle>
+    {#snippet left()}
+      <Link iconOnly aria-label="Podešavanja" onclick={() => router.go({ name: 'settings' })}>
+        <span class="grid size-8 place-items-center text-[17px] font-semibold text-black dark:text-white">
+          {initial}
+        </span>
+      </Link>
+    {/snippet}
+    {#snippet right()}
+      <Link
+        iconOnly
+        aria-label="Nova lista ili pridruživanje"
+        class={connection.online ? '' : 'pointer-events-none opacity-30'}
+        onclick={() => (addMenu = true)}
       >
-        {initial}
-      </span>
-    </NavButton>
-  {/snippet}
+        <Icon name="plus" class="size-6" />
+      </Link>
+    {/snippet}
+  </Navbar>
 
   {#if store.lists.length === 0}
-    <div class="px-10 pt-16 text-center">
-      <p class="text-[20px] font-semibold">Još nemate nijednu listu</p>
-      <p class="mt-2 text-[15px] leading-relaxed text-label-secondary">
-        Napravite novu listu ili se pridružite postojećoj pomoću koda koji vam je neko poslao.
+    <Block class="text-center">
+      <p class="text-[17px] font-semibold">Još nemate nijednu listu</p>
+      <p class="mt-1 text-[15px] text-label-secondary">
+        Dodirnite + da napravite listu ili da se pridružite postojećoj pomoću koda.
       </p>
-    </div>
+    </Block>
   {:else}
-    <div class="flex flex-col gap-2.5 px-gutter">
+    <List strong inset>
       {#each store.lists as list (list.id)}
-        {@const c = counts[list.id] ?? { open: 0, total: 0 }}
-        {@const accent = listColor(list.id)}
-        <button
-          type="button"
-          class="flex w-full items-center gap-3.5 rounded-card bg-surface p-4 text-left shadow-card transition-transform active:scale-[0.985]"
-          onclick={() => router.go({ name: 'list', id: list.id })}
-        >
-          <span
-            class="grid size-11 shrink-0 place-items-center rounded-[13px] text-[18px] font-bold"
-            style:background="color-mix(in srgb, {accent} 14%, transparent)"
-            style:color={accent}
-            aria-hidden="true"
-          >
-            {list.name.charAt(0).toUpperCase()}
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="flex items-baseline gap-2">
-              <span class="truncate text-[17px] font-semibold">{list.name}</span>
-              {#if list.members.length > 1}
-                <span class="shrink-0 text-[13px] text-label-tertiary">
-                  {list.members.length}
-                  {plural(list.members.length, 'član', 'člana', 'članova')}
-                </span>
-              {/if}
+        <ListItem link chevron onclick={() => router.go({ name: 'list', id: list.id })}>
+          {#snippet media()}
+            <span class="grid size-[30px] place-items-center rounded-full bg-primary text-white">
+              <Icon name="list" class="size-[17px]" />
             </span>
-            <span class="mt-0.5 block truncate text-[13px] text-label-secondary"><LastChange {list} /></span>
-            {#if c.total > 0}
-              <span class="mt-2.5 block h-1 overflow-hidden rounded-full bg-fill">
-                <span
-                  class="block h-full rounded-full transition-[width] duration-500"
-                  style:width="{((c.total - c.open) / c.total) * 100}%"
-                  style:background={accent}
-                ></span>
-              </span>
-            {/if}
-          </span>
-          <span class="flex shrink-0 flex-col items-end">
+          {/snippet}
+          {#snippet title()}{list.name}{/snippet}
+          {#snippet after()}
             {#if store.pending.has(list.id)}
-              <Spinner class="size-4 text-label-secondary" />
+              <Preloader class="size-4" />
             {:else}
-              <span class="text-[22px] leading-none font-semibold tabular-nums">{c.open}</span>
-              <span class="mt-1 text-[12px] text-label-tertiary">za kupovinu</span>
+              {openCounts[list.id] ?? 0}
             {/if}
-          </span>
-        </button>
+          {/snippet}
+          {#snippet footer()}
+            <LastChange {list} />{#if list.members.length > 1}&nbsp;· {list.members.length}
+              {plural(list.members.length, 'član', 'člana', 'članova')}{/if}
+          {/snippet}
+        </ListItem>
       {/each}
-    </div>
+    </List>
   {/if}
+</Page>
 
-  {#snippet bottom()}
-    <div class="flex items-center gap-2.5 px-gutter pt-1">
-      <button
-        type="button"
-        class="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-tint text-[17px] font-semibold text-tint-contrast shadow-float active:scale-[0.98] disabled:opacity-40"
-        disabled={!connection.online}
-        onclick={() => (creating = true)}
-      >
-        <Icon name="plus" class="size-5" />Nova lista
-      </button>
-      <button
-        type="button"
-        class="h-[52px] rounded-full bg-surface px-5 text-[17px] font-medium shadow-float active:scale-[0.98] disabled:opacity-40"
-        disabled={!connection.online}
-        onclick={() => (joining = true)}
-      >
-        Pridruži se
-      </button>
-    </div>
-  {/snippet}
-</Screen>
+<Actions opened={addMenu} onBackdropClick={() => (addMenu = false)}>
+  <ActionsGroup>
+    <ActionsButton
+      onclick={() => {
+        addMenu = false;
+        creating = true;
+      }}
+    >
+      Nova lista
+    </ActionsButton>
+    <ActionsButton
+      onclick={() => {
+        addMenu = false;
+        joining = true;
+      }}
+    >
+      Pridruži se kodom
+    </ActionsButton>
+  </ActionsGroup>
+  <ActionsGroup>
+    <ActionsButton bold onclick={() => (addMenu = false)}>Otkaži</ActionsButton>
+  </ActionsGroup>
+</Actions>
 
-<PromptSheet
+<PromptDialog
   bind:open={creating}
   title="Nova lista"
   placeholder="Naziv, npr. Nedeljna"
@@ -130,13 +122,13 @@
   }}
 />
 
-<PromptSheet
+<PromptDialog
   bind:open={joining}
   title="Pridruži se listi"
-  placeholder="Kod, npr. ABCD-EFGH"
+  message="Unesite kod koji vam je poslao neko ko je već član liste."
+  placeholder="ABCD-EFGH"
   confirmLabel="Pridruži se"
   autocapitalize="characters"
-  footer="Kod vam šalje neko ko je već član liste."
   onsubmit={async (code) => {
     const result = await store.joinList(code);
     if ('error' in result) return result.error;

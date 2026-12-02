@@ -1,7 +1,15 @@
 <script lang="ts">
-  import Field from '$lib/components/Field.svelte';
-  import Group from '$lib/components/Group.svelte';
-  import Spinner from '$lib/components/Spinner.svelte';
+  import {
+    Block,
+    BlockFooter,
+    Button,
+    List,
+    ListInput,
+    Page,
+    Preloader,
+    Segmented,
+    SegmentedButton,
+  } from 'konsta/svelte';
   import { connection, store } from '$lib/data';
 
   let mode = $state<'login' | 'register'>('login');
@@ -15,95 +23,78 @@
     email.includes('@') && password.length > 0 && (mode === 'login' || name.trim().length > 0),
   );
 
-  async function submit(e: Event) {
-    e.preventDefault();
+  async function submit(e?: Event) {
+    e?.preventDefault();
     if (!valid || busy) return;
     busy = true;
     error =
       mode === 'login' ? await store.signIn(email, password) : await store.signUp(name, email, password);
     busy = false;
   }
+
+  function setMode(m: 'login' | 'register') {
+    mode = m;
+    error = null;
+  }
 </script>
 
-<main
-  class="h-full overflow-y-auto"
-  style:padding-top="calc(var(--kp-top-inset) + 48px)"
-  style:padding-bottom="max(24px, var(--kp-safe-bottom))"
->
-  <div class="mb-8 text-center">
-    <img src="/favicon.svg" alt="" class="mx-auto mb-4 size-[72px] rounded-[18px] shadow-float" />
-    <h1 class="text-[32px] font-bold tracking-[-0.02em]">Kupimi</h1>
+<Page>
+  <div class="pt-[calc(var(--k-safe-area-top)+56px)] text-center">
+    <img src="/favicon.svg" alt="" class="mx-auto mb-4 size-20 rounded-[22px] shadow-lg" />
+    <h1 class="text-[28px] font-bold tracking-tight">Kupimi</h1>
     <p class="mt-1 text-[15px] text-label-secondary">Zajednička lista za kupovinu</p>
   </div>
 
-  <div
-    class="mx-gutter mb-6 grid grid-cols-2 rounded-[9px] bg-fill p-0.5 text-[15px] font-medium"
-    role="tablist"
-  >
-    {#each [['login', 'Prijava'], ['register', 'Registracija']] as const as [value, label] (value)}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === value}
-        class="rounded-[7px] py-1.5 transition-colors"
-        class:segment-active={mode === value}
-        onclick={() => {
-          mode = value;
-          error = null;
-        }}
-      >
-        {label}
-      </button>
-    {/each}
-  </div>
+  <Block class="mt-8! mb-4!">
+    <Segmented strong rounded>
+      <SegmentedButton active={mode === 'login'} onclick={() => setMode('login')}>Prijava</SegmentedButton>
+      <SegmentedButton active={mode === 'register'} onclick={() => setMode('register')}>
+        Registracija
+      </SegmentedButton>
+    </Segmented>
+  </Block>
 
   <form onsubmit={submit}>
-    <Group
-      footer={error ?? (mode === 'register' ? 'Lozinka mora imati bar 8 znakova.' : undefined)}
-      danger={!!error}
-    >
+    <List strong inset class="my-4!">
       {#if mode === 'register'}
-        <Field bind:value={name} placeholder="Ime" autocomplete="name" aria-label="Ime" />
+        <ListInput
+          label="Ime"
+          type="text"
+          placeholder="Kako da vas zovemo"
+          bind:value={name}
+          autocomplete="name"
+        />
       {/if}
-      <Field
-        bind:value={email}
+      <ListInput
+        label="Email"
         type="email"
-        placeholder="Email"
+        placeholder="ime@primer.rs"
+        bind:value={email}
         autocomplete="email"
         autocapitalize="off"
         inputmode="email"
-        aria-label="Email"
       />
-      <Field
-        bind:value={password}
+      <ListInput
+        label="Lozinka"
         type="password"
-        placeholder="Lozinka"
+        placeholder={mode === 'register' ? 'Bar 8 znakova' : 'Lozinka'}
+        bind:value={password}
         autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
-        aria-label="Lozinka"
       />
-    </Group>
+    </List>
+    {#if error}
+      <BlockFooter class="text-danger!">{error}</BlockFooter>
+    {/if}
 
-    <div class="mx-gutter">
-      <button
-        type="submit"
-        class="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-tint text-[17px] font-semibold text-tint-contrast active:opacity-80 disabled:opacity-40"
-        disabled={!valid || busy || !connection.online}
-      >
-        {#if busy}<Spinner />{/if}
+    <Block>
+      <Button large rounded type="submit" disabled={!valid || busy || !connection.online}>
+        {#if busy}<Preloader class="mr-2 size-5 text-white" />{/if}
         {mode === 'login' ? 'Prijavi se' : 'Napravi nalog'}
-      </button>
-    </div>
+      </Button>
+    </Block>
   </form>
 
-  <p class="mx-gutter mt-8 rounded-card bg-surface px-4 py-3 text-[13px] text-label-secondary">
-    Demo (faza 1): <b>demo@kupimi.rs</b> / <b>demo1234</b>. Nalog koji čeka odobrenje:
-    <b>novi@kupimi.rs</b> / <b>demo1234</b>.
-  </p>
-</main>
-
-<style>
-  .segment-active {
-    background: var(--kp-surface-raised);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-  }
-</style>
+  <BlockFooter class="mt-8! text-center">
+    Demo (faza 1): demo@kupimi.rs / demo1234<br />Nalog koji čeka odobrenje: novi@kupimi.rs / demo1234
+  </BlockFooter>
+</Page>

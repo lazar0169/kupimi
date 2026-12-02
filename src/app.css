@@ -1,182 +1,62 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
-
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@import 'konsta/svelte/theme.css';
 
 /*
- * Design tokens: the only place colors, radii, shadows and spacing are defined.
- * Calm neutrals, one green brand accent, depth from soft shadows instead of hairlines.
+ * Design tokens. Konsta UI supplies the iOS look (surfaces, text, hairlines, controls);
+ * only the brand color and the few app-specific values live here.
  */
-:root {
-  --kp-bg: #f6f6f4;
-  --kp-surface: #ffffff;
-  --kp-surface-raised: #ffffff;
-  --kp-fill: rgb(28 28 30 / 0.05);
-  --kp-fill-strong: rgb(28 28 30 / 0.09);
-  --kp-label: #1c1c1e;
-  --kp-label-secondary: rgb(28 28 30 / 0.56);
-  --kp-label-tertiary: rgb(28 28 30 / 0.3);
-  --kp-separator: rgb(28 28 30 / 0.08);
-  /* Darker than iOS green so it passes contrast as text on white. */
-  --kp-tint: #178a41;
-  --kp-tint-soft: rgb(23 138 65 / 0.1);
-  --kp-tint-contrast: #ffffff;
-  --kp-danger: #d9363e;
-  --kp-danger-soft: rgb(217 54 62 / 0.1);
-  --kp-warning-bg: #fdf3e1;
-  --kp-warning-fg: #8a4b00;
-  --kp-overlay: rgb(0 0 0 / 0.32);
-  --kp-shadow-card: 0 1px 2px rgb(16 24 16 / 0.05), 0 0 0 1px rgb(16 24 16 / 0.04);
-  --kp-shadow-float: 0 8px 28px rgb(16 24 16 / 0.14), 0 0 0 1px rgb(16 24 16 / 0.05);
-
-  /* Per-list accent colors, picked by a hash of the list id. */
-  --kp-list-1: #178a41;
-  --kp-list-2: #2f6fdb;
-  --kp-list-3: #db7317;
-  --kp-list-4: #8b5bd6;
-  --kp-list-5: #d2427a;
-  --kp-list-6: #17949f;
-  --kp-list-7: #9a7448;
-
-  --kp-radius-card: 14px;
-  --kp-radius-sheet: 18px;
-  --kp-radius-control: 12px;
-  --kp-gutter: 16px;
-  --kp-row-min: 50px;
-  --kp-tap: 44px;
-
-  --kp-safe-top: env(safe-area-inset-top, 0px);
-  --kp-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --kp-safe-left: env(safe-area-inset-left, 0px);
-  --kp-safe-right: env(safe-area-inset-right, 0px);
-
-  /* shadcn-svelte variables, mapped onto the tokens above */
-  --radius: var(--kp-radius-control);
-  --background: var(--kp-bg);
-  --foreground: var(--kp-label);
-  --card: var(--kp-surface);
-  --card-foreground: var(--kp-label);
-  --popover: var(--kp-surface-raised);
-  --popover-foreground: var(--kp-label);
-  --primary: var(--kp-tint);
-  --primary-foreground: var(--kp-tint-contrast);
-  --secondary: var(--kp-fill);
-  --secondary-foreground: var(--kp-label);
-  --muted: var(--kp-fill);
-  --muted-foreground: var(--kp-label-secondary);
-  --accent: var(--kp-fill);
-  --accent-foreground: var(--kp-label);
-  --destructive: var(--kp-danger);
-  --border: var(--kp-separator);
-  --input: var(--kp-fill);
-  --ring: var(--kp-tint);
-
-  color-scheme: light dark;
+@theme {
+  /* Konsta derives every primary shade from this one value. Matches the app icon. */
+  --color-brand-primary: #1f9d4c;
+  --color-danger: #ff3b30;
+  /* iOS systemGray: the neutral swipe action beside the red one. */
+  --color-action-neutral: #8e8e93;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --kp-bg: #0f0f10;
-    --kp-surface: #1b1b1d;
-    --kp-surface-raised: #242427;
-    --kp-fill: rgb(255 255 255 / 0.06);
-    --kp-fill-strong: rgb(255 255 255 / 0.11);
-    --kp-label: #f2f2f3;
-    --kp-label-secondary: rgb(242 242 243 / 0.56);
-    --kp-label-tertiary: rgb(242 242 243 / 0.28);
-    --kp-separator: rgb(255 255 255 / 0.08);
-    --kp-tint: #3ccf6e;
-    --kp-tint-soft: rgb(60 207 110 / 0.14);
-    --kp-tint-contrast: #0b2615;
-    --kp-danger: #ff6369;
-    --kp-danger-soft: rgb(255 99 105 / 0.14);
-    --kp-warning-bg: #33260f;
-    --kp-warning-fg: #ffc46b;
-    --kp-overlay: rgb(0 0 0 / 0.55);
-    --kp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
-    --kp-shadow-float: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.07);
-    --kp-list-1: #3ccf6e;
-    --kp-list-2: #5b93f5;
-    --kp-list-3: #f5973f;
-    --kp-list-4: #a982f0;
-    --kp-list-5: #f06598;
-    --kp-list-6: #3cc0cb;
-    --kp-list-7: #c39b6c;
-  }
+:root {
+  color-scheme: light dark;
+  --kp-label-secondary: rgb(60 60 67 / 0.6);
+  --kp-label-tertiary: rgb(60 60 67 / 0.3);
+  --kp-fill: rgb(118 118 128 / 0.12);
+  --kp-warning-bg: #fff3dd;
+  --kp-warning-fg: #7a4300;
+  --kp-popover: #fff;
+  /* The floating add field: one step above the item cards so it reads as a control over them. */
+  --kp-field: #fff;
+}
+
+/* Konsta's dark variant is class-based; main.ts toggles .dark from prefers-color-scheme. */
+.dark {
+  --kp-label-secondary: rgb(235 235 245 / 0.6);
+  --kp-label-tertiary: rgb(235 235 245 / 0.3);
+  --kp-fill: rgb(118 118 128 / 0.24);
+  --kp-warning-bg: #3a2a10;
+  --kp-warning-fg: #ffcf7a;
+  --kp-popover: #1c1c1e;
+  --kp-field: #2c2c2e;
 }
 
 @theme inline {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
-    sans-serif;
-
-  --color-bg: var(--kp-bg);
-  --color-surface: var(--kp-surface);
-  --color-surface-raised: var(--kp-surface-raised);
-  --color-fill: var(--kp-fill);
-  --color-fill-strong: var(--kp-fill-strong);
-  --color-tint-soft: var(--kp-tint-soft);
-  --color-danger-soft: var(--kp-danger-soft);
-  --shadow-card: var(--kp-shadow-card);
-  --shadow-float: var(--kp-shadow-float);
-  --color-label: var(--kp-label);
   --color-label-secondary: var(--kp-label-secondary);
   --color-label-tertiary: var(--kp-label-tertiary);
-  --color-separator: var(--kp-separator);
-  --color-tint: var(--kp-tint);
-  --color-tint-contrast: var(--kp-tint-contrast);
-  --color-danger: var(--kp-danger);
+  --color-fill: var(--kp-fill);
   --color-warning-bg: var(--kp-warning-bg);
   --color-warning-fg: var(--kp-warning-fg);
-
-  --radius-card: var(--kp-radius-card);
-  --radius-sheet: var(--kp-radius-sheet);
-  --radius-control: var(--kp-radius-control);
-  --spacing-gutter: var(--kp-gutter);
-  --spacing-row: var(--kp-row-min);
-  --spacing-tap: var(--kp-tap);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-popover: var(--kp-popover);
+  --color-field: var(--kp-field);
 }
 
 @layer base {
-  * {
-    @apply border-border;
-    -webkit-tap-highlight-color: transparent;
-  }
-
   html,
   body {
     height: 100%;
-    /* The app scrolls inside its own container; a scrolling body bounces the whole UI on iOS. */
+    /* The app scrolls inside Konsta pages; a scrolling body bounces the whole UI on iOS. */
     overflow: hidden;
     overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-bg font-sans text-label antialiased;
-    font-size: 17px;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -186,9 +66,49 @@
   select {
     font-size: max(16px, 1em);
   }
+}
 
-  button {
-    cursor: pointer;
-    touch-action: manipulation;
+/*
+ * Screen transitions (View Transitions API): push slides in from the right, back slides out,
+ * like iOS navigation. Browsers without the API simply switch screens.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+html[data-nav='forward']::view-transition-old(root) {
+  animation-name: kp-push-out;
+}
+html[data-nav='forward']::view-transition-new(root) {
+  animation-name: kp-push-in;
+}
+html[data-nav='back']::view-transition-old(root) {
+  animation-name: kp-pop-out;
+  z-index: 1;
+}
+html[data-nav='back']::view-transition-new(root) {
+  animation-name: kp-pop-in;
+}
+@keyframes kp-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes kp-push-out {
+  to {
+    transform: translateX(-28%);
+    opacity: 0.6;
+  }
+}
+@keyframes kp-pop-in {
+  from {
+    transform: translateX(-28%);
+    opacity: 0.6;
+  }
+}
+@keyframes kp-pop-out {
+  to {
+    transform: translateX(100%);
   }
 }

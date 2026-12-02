@@ -1,10 +1,19 @@
 <script lang="ts">
+  import {
+    BlockFooter,
+    BlockTitle,
+    Link,
+    List,
+    ListButton,
+    ListItem,
+    Navbar,
+    Page,
+    Popup,
+    Toggle,
+  } from 'konsta/svelte';
   import { demo, demoActions, DEMO_JOIN_CODE, store, type DemoNetwork } from '$lib/data';
   import { router } from '$lib/router.svelte';
-  import Group from './Group.svelte';
-  import NavButton from './NavButton.svelte';
-  import Row from './Row.svelte';
-  import Sheet from './Sheet.svelte';
+  import Icon from './Icon.svelte';
 
   let open = $state(false);
 
@@ -20,54 +29,59 @@
 
 <button
   type="button"
-  class="absolute top-1/3 right-0 z-30 rounded-l-lg bg-fill-strong px-1 py-2.5 text-[10px] font-semibold tracking-[0.12em] text-label-secondary outline-none [writing-mode:vertical-rl]"
+  class="fixed top-1/3 right-0 z-30 rounded-l-lg bg-fill px-1 py-2.5 text-[10px] font-semibold tracking-[0.12em] text-label-secondary outline-none [writing-mode:vertical-rl]"
   onclick={() => (open = true)}
 >
   DEMO
 </button>
 
-<Sheet bind:open title="Demo kontrole">
-  {#snippet confirm()}<NavButton class="font-semibold" onclick={() => (open = false)}>
-      Gotovo
-    </NavButton>{/snippet}
+<Popup opened={open} onBackdropClick={() => (open = false)}>
+  <Page>
+    <Navbar title="Demo kontrole">
+      {#snippet right()}<Link class="font-semibold" onclick={() => (open = false)}>Gotovo</Link>{/snippet}
+    </Navbar>
 
-  <Group header="Veza" footer="Offline: traka „Nema interneta“, keširani podaci, izmene onemogućene.">
-    <Row onclick={() => demoActions.setOffline(!demo.offline)}>
-      Offline
-      {#snippet trailing()}<span class="text-label-secondary">
-          {demo.offline ? 'Uključeno' : 'Isključeno'}
-        </span>{/snippet}
-    </Row>
-  </Group>
+    <BlockTitle>Veza</BlockTitle>
+    <List strong inset>
+      <ListItem title="Offline">
+        {#snippet after()}
+          <Toggle checked={demo.offline} onchange={() => demoActions.setOffline(!demo.offline)} />
+        {/snippet}
+      </ListItem>
+    </List>
+    <BlockFooter>Offline: obaveštenje „Nema interneta“, keširani podaci, izmene onemogućene.</BlockFooter>
 
-  <Group header="Mreža za upis">
-    {#each networks as [value, label, hint] (value)}
-      <Row onclick={() => (demo.network = value)}>
-        <span class="block">{label}</span>
-        <span class="block text-[13px] text-label-secondary">{hint}</span>
-        {#snippet trailing()}{#if demo.network === value}<span class="text-tint">✓</span>{/if}{/snippet}
-      </Row>
-    {/each}
-  </Group>
+    <BlockTitle>Mreža za upis</BlockTitle>
+    <List strong inset>
+      {#each networks as [value, label, hint] (value)}
+        <ListItem link chevron={false} title={label} text={hint} onclick={() => (demo.network = value)}>
+          {#snippet after()}
+            {#if demo.network === value}<Icon name="check" class="size-5 text-primary" />{/if}
+          {/snippet}
+        </ListItem>
+      {/each}
+    </List>
 
-  {#if store.phase === 'ready'}
-    <Group
-      header="Drugi član"
-      footer={currentList ? undefined : 'Otvorite deljenu listu da biste ovo probali.'}
-    >
-      <Row
-        disabled={!currentList || demo.offline}
-        onclick={() => currentList && demoActions.otherMemberEdits(currentList)}
-      >
-        Neko drugi menja ovu listu
-      </Row>
-    </Group>
-    <Group footer="Kod za pridruživanje listi „Rođendan“ (Ana i Marko).">
-      <div class="flex min-h-row items-center px-4 font-mono text-[17px]">{DEMO_JOIN_CODE}</div>
-    </Group>
-  {/if}
+    {#if store.phase === 'ready'}
+      <BlockTitle>Drugi član</BlockTitle>
+      <List strong inset>
+        <ListButton
+          class={!currentList || demo.offline ? 'pointer-events-none opacity-30' : ''}
+          onclick={() => currentList && demoActions.otherMemberEdits(currentList)}
+        >
+          Neko drugi menja ovu listu
+        </ListButton>
+      </List>
+      <BlockFooter>
+        {currentList
+          ? 'Promena stiže kao da ju je napravio drugi član.'
+          : 'Otvorite deljenu listu da biste ovo probali.'}
+        Kod za listu „Rođendan“: <b>{DEMO_JOIN_CODE}</b>
+      </BlockFooter>
+    {/if}
 
-  <Group footer="Briše demo bazu, keš i sesiju, pa ponovo učitava aplikaciju.">
-    <Row tone="danger" onclick={demoActions.reset}>Resetuj demo</Row>
-  </Group>
-</Sheet>
+    <List strong inset class="mb-10">
+      <ListButton class="text-danger!" onclick={demoActions.reset}>Resetuj demo</ListButton>
+    </List>
+  </Page>
+</Popup>

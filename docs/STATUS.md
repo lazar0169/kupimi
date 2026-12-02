@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-11-20, by Lazar Manasijevic.
+Last updated: 2026-11-24, by Lazar Manasijevic.
 
 ## Done: phase 1, UI with mock data (awaiting owner review)
 
-- Vite + Svelte 5 + TypeScript strict, Tailwind 4, shadcn-svelte Drawer, ESLint, Prettier, Vitest.
+- Vite + Svelte 5 + TypeScript strict, Tailwind 4, Konsta UI (iOS theme), ESLint, Prettier, Vitest.
 - Screens: login/registration, pending approval, lists, list, settings. Sheets: item edit, list settings (rename, invite code, members, leave, delete), new list, join by code, confirmations.
 - Data layer with its final interface (`src/lib/data/backend.ts`), backed by `mock/`. The mock enforces membership, the join rate limit, last-activity and purchase triggers, and emits realtime-style changes.
 - Real Dexie read cache, stale-while-revalidate, offline banner with "poslednje stanje od HH:MM", disabled writes while offline.
@@ -12,7 +12,7 @@ Last updated: 2026-11-20, by Lazar Manasijevic.
 - Undo ("Poništi", 5 s) after deleting an item, clearing checked items or deleting a list.
 - Invite code rotation ("Napravi novi kod"); the old code stops working.
 - One "Možda vam treba" suggestion row.
-- Visual redesign ("polished iOS", Craft-like restraint): green brand accent, soft-shadow cards, per-list accent colors, list cards with progress, swipe actions on items, collapsible "Kupljeno" section, floating add field; settings with a profile card, compact category chips in the item sheet, pill-style confirmations. See DECISIONS.md.
+- Whole UI on Konsta UI (2026-11-24): every screen, popup, action sheet, dialog, toast and notification is a Konsta component; shadcn-svelte and the custom Screen/Sheet/Row/Toast components are gone. Kept from the design passes: swipe actions on items, collapsible "Kupljeno", progress bar, text-only category headers, "+" menu, slide transitions. See DECISIONS.md.
 - Catalog of about 1,550 ranked items generated from the chains' open-data price lists, 16 categories including "Bebe", ranked autocomplete with history, multi-word and typo matching, suggestions, Serbian relative time, live per-minute tick.
 - PWA manifest, service worker for the app shell, icons, iOS meta tags.
 - `ci.yml` with the frontend job (lint, typecheck, test, build).
@@ -24,10 +24,10 @@ Nothing. Waiting for the owner's phase 1 review.
 
 ## Known limitations and things to verify
 
-- Not yet verified on a real iPhone: swipe-to-reveal feel, safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and the Drawer with the keyboard open. Desktop review cannot show these; check right after the first phase 2 deploy.
+- Not yet verified on a real iPhone: swipe-to-reveal feel, safe areas, the `default` status-bar style with `theme-color`, keyboard plus bottom add bar (`visualViewport`), and Konsta popups (item, list settings) and the join/new-list dialog with the keyboard open, and the bottom add toolbar resting on the keyboard (it is `absolute` in the `visualViewport`-sized app container; Konsta's safe-area bottom padding may leave a gap above the keyboard). Desktop review cannot show these; check right after the first phase 2 deploy.
 - Suggestions update only on a full refresh (app open, resume, reconnect), not immediately after checking an item. Fix in phase 2.
 - A realtime event that arrives while a full fetch is in flight can be overwritten by the older snapshot until the next refresh. Fix in phase 2 by comparing `updated_at`.
-- No end-to-end test in CI yet (phase 2: a Playwright smoke test).
+- Playwright smoke test (`pnpm test:e2e`, `e2e/smoke.spec.ts`) runs locally against the mock backend, about 10 s; CI runs it in the `e2e` job. It walks every screen and overlay and fails on any console error. WebKit with an iPhone viewport does not reproduce the iOS keyboard or safe areas.
 - Catalog placement to review in real use: sugar and sweeteners are in "Testenine i žitarice", honey and canned ready meals in "Konzerve", smoked fish and ready salads in "Delikatesi", Toalet papir and Papirne maramice in "Kućna hemija" (following the official "papirna galanterija" grouping). Wine grape varieties (Vranac, Tamjanika…) are not separate entries yet.
 - The repo pins `pnpm@8.15.9` (the locally installed version) in `packageManager`; current pnpm is newer. Upgrade in phase 2.
 

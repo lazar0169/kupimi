@@ -1,7 +1,7 @@
 <script lang="ts">
   import { connection, store, type Item } from '$lib/data';
   import Icon from './Icon.svelte';
-  import Spinner from './Spinner.svelte';
+  import { Preloader } from 'konsta/svelte';
   import { swipe } from './swipe.svelte';
 
   interface Props {
@@ -83,7 +83,7 @@
   >
     <button
       type="button"
-      class="flex flex-1 flex-col items-center justify-center gap-0.5 bg-fill-strong text-[12px] font-medium text-label"
+      class="flex flex-1 flex-col items-center justify-center gap-0.5 bg-action-neutral text-[12px] font-medium text-white"
       tabindex={open ? 0 : -1}
       onclick={() => action(() => onedit(item))}
     >
@@ -100,7 +100,7 @@
   </div>
 
   <div
-    class="content relative flex items-center bg-surface"
+    class="content relative flex items-center bg-ios-light-surface-1 dark:bg-ios-dark-surface-1"
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
@@ -109,17 +109,17 @@
   >
     <button
       type="button"
-      class="flex min-h-row min-w-0 flex-1 items-center gap-3.5 py-3 pr-2 pl-4 text-left disabled:cursor-default"
+      class="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2.5 pr-2 pl-4 text-left disabled:cursor-default"
       {disabled}
       aria-pressed={item.checked}
       onclick={tap}
     >
       <span
-        class="check grid size-[24px] shrink-0 place-items-center rounded-full border-2"
+        class="check grid shrink-0 place-items-center rounded-full border-[1.5px]"
         class:checked={item.checked}
         aria-hidden="true"
       >
-        {#if item.checked}<Icon name="check" class="size-3.5 text-white" />{/if}
+        {#if item.checked}<Icon name="check" class="size-3 text-white" />{/if}
       </span>
       <span class="min-w-0 flex-1">
         <span class="name block truncate text-[17px] leading-snug" class:done={item.checked}>
@@ -127,16 +127,16 @@
           {#if item.quantity}<span class="ml-1.5 text-[15px] text-label-secondary">{item.quantity}</span>{/if}
         </span>
         {#if item.note}
-          <span class="mt-0.5 block truncate text-[14px] leading-snug text-label-secondary">{item.note}</span>
+          <span class="mt-0.5 block truncate text-[15px] leading-snug text-label-secondary">{item.note}</span>
         {/if}
       </span>
     </button>
     {#if pending}
-      <span class="grid size-tap shrink-0 place-items-center text-label-tertiary"><Spinner /></span>
+      <span class="grid size-11 shrink-0 place-items-center"><Preloader class="size-4" /></span>
     {:else}
       <button
         type="button"
-        class="hover-edit mr-1 size-tap shrink-0 place-items-center rounded-full text-label-tertiary hover:bg-fill hover:text-label"
+        class="hover-edit mr-2 size-9 shrink-0 place-items-center rounded-full text-label-tertiary hover:bg-fill hover:text-primary"
         aria-label="Izmeni {item.name}"
         disabled={!connection.online}
         onclick={() => onedit(item)}
@@ -156,13 +156,15 @@
   }
   .check {
     border-color: var(--kp-label-tertiary);
+    width: 24px;
+    height: 24px;
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease;
   }
   .check.checked {
-    background: var(--list-accent, var(--kp-tint));
-    border-color: var(--list-accent, var(--kp-tint));
+    background: var(--color-primary);
+    border-color: var(--color-primary);
     animation: pop 0.38s cubic-bezier(0.3, 1.7, 0.5, 1);
   }
   .check.checked :global(svg path) {

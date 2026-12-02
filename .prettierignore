@@ -3,3 +3,5 @@ dev-dist
 node_modules
 pnpm-lock.yaml
 docs/SPEC.md
+test-results
+playwright-report
