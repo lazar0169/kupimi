@@ -55,7 +55,7 @@ supabase test db   # database tests (RLS, triggers, RPCs)
 
 4. **Deploy.** Every push to `master` runs `deploy.yml`: it applies new migrations (`supabase db push`), then builds and publishes the site. It can also be started by hand from the Actions tab.
 
-5. **Custom domain** (any time later). At the DNS provider for manasijevic.com add `CNAME kupimi -> <username>.github.io`. Then in Settings > Pages enter `kupimi.manasijevic.com` as the custom domain, wait for the certificate and tick **Enforce HTTPS**. Run the deploy once more so the app is built for the domain root.
+5. **Custom domain** (any time later). At the DNS provider for manasijevic.com (Cloudflare) add `CNAME kupimi -> <username>.github.io` with proxy status **DNS only**, so GitHub can issue its own certificate. Then in Settings > Pages enter `kupimi.manasijevic.com` as the custom domain, wait for the certificate and tick **Enforce HTTPS**. Run the deploy once more so the app is built for the domain root.
 
 ## Operating
 

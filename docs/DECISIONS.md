@@ -194,3 +194,10 @@ Vite `base` comes from `BASE_PATH`, which `deploy.yml` takes from `configure-pag
 - Errors the UI distinguishes come back as an `ErrorCode` in the exception message (`forbidden`, `not_found`, `last_member`), or, for `join_list`, as `{"error": code}`.
 - `keepalive()` is the only function `anon` may execute; `keepalive.yml` calls it so the free-tier project is not paused.
 - Invite codes use `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O/1/I/L), enforced by a check constraint.
+
+## 2026-12-02: Deploy details learned on the first production deploy
+
+- Supabase CLI 3.x runs `db push` against the local stack unless `--remote <ref>` is given, even after `supabase link`. `deploy.yml` passes `--remote` and `--password`.
+- `actions/upload-pages-artifact` stays on v4: v5 uploads with `upload-artifact` v7, and `deploy-pages` v5.0.1 then fails with "No artifacts named github-pages were found". Upgrade both together and watch the first run.
+- The repository is public, because GitHub Pages on a private repository needs a paid plan. A full history scan found no secrets; all keys live in GitHub secrets.
+- `kupimi.manasijevic.com` is a Cloudflare CNAME with proxy off (DNS only), so GitHub issues the certificate and enforces HTTPS. Proxied would also work (as for feed.manasijevic.com) but leaves GitHub without its own certificate.
