@@ -19,15 +19,16 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.5.0
-      - run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+      # CLI 3.x targets the local stack unless --remote is given, even after `supabase link`.
       # Auth settings are not pushed: `config push` would send the whole local-dev config
       # (DECISIONS.md, 2026-12-02). They are set once in the dashboard (README).
-      - run: supabase db push --yes
+      - run: supabase db push --remote "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
 
   pages:
     needs: migrate
