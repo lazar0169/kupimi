@@ -23,6 +23,17 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      # Applies every migration to a fresh database, then runs the pgTAP tests.
+      - run: supabase db start
+      - run: supabase test db
+
   e2e:
     runs-on: ubuntu-latest
     steps:
@@ -32,8 +43,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.5.0
+      # The app under test talks to this local stack (.env.development); e2e/accounts.ts creates users.
+      - run: supabase start -x studio,mailpit,imgproxy,vector,logflare,supavisor
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
-
-  # Phase 2 adds a `database` job: supabase start, migrations, supabase test db.

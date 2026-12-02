@@ -6,12 +6,16 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Production is served from the domain root. Until the custom domain is set up, GitHub Pages
+// serves the project at /kupimi/; deploy.yml passes that prefix from actions/configure-pages.
+const base = `${(process.env.BASE_PATH ?? '').replace(/\/+$/, '')}/`;
+
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
 };
 
 export default defineConfig({
-  base: '/',
+  base,
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     tailwindcss(),
@@ -25,8 +29,8 @@ export default defineConfig({
         short_name: 'Kupimi',
         description: 'Zajednička lista za kupovinu',
         lang: 'sr-Latn',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f6f6f4',
@@ -39,7 +43,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
       },
     }),
   ],
