@@ -1,5 +1,5 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
-import { createAccount, createList, inviteCode, PASSWORD, type Account } from './accounts';
+import { createAccount, createList, inviteCode, PASSWORD, type Account } from './accounts.ts';
 
 /**
  * Runs against the local Supabase stack (`supabase start`). Each worker gets its own approved
