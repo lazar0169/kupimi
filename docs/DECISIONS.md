@@ -168,3 +168,29 @@ Every screen and overlay uses Konsta UI's Svelte components with the iOS theme: 
 Alternatives: keep hand-building iOS patterns on shadcn-svelte. Why: both design passes showed that custom takes on iOS patterns look amateurish, and the lesson of pass 2 was to prefer standard iOS patterns; Konsta implements them as a library.
 
 What this supersedes: soft-shadow cards, floating pill buttons and the token-driven spacing, radii and type scale of the 2026-11-20 entry, and the exact sizes of pass 2. Konsta's defaults now set those. `src/app.css` keeps only the brand color and the few colors Konsta lacks.
+
+## 2026-12-02: No mock, no demo, no seed data
+
+The owner uses the app with real accounts only. The phase 1 mock backend, the DEMO panel, the demo button on the pending screen and the demo logins were removed. `pnpm dev` runs against the local Supabase stack (`supabase start`, keys in `.env.development`), and there is no `seed.sql` (seeding is off in `config.jsonc`). E2E tests create their own approved and unapproved users through the local admin API (`e2e/accounts.ts`), one account per Playwright worker, so tests never depend on shared state. Offline is tested with Playwright's `setOffline`, not a demo toggle.
+
+Alternatives: keep the mock for offline-only development, or seed demo accounts locally. Why: the owner's call; one backend means the tests exercise the real RLS, triggers and realtime.
+
+## 2026-12-02: `VITE_SUPABASE_ANON_KEY` holds the publishable key
+
+The secret keeps the spec's name, but its value is the new `sb_publishable_…` key, not the legacy anon JWT. Why: Supabase is retiring the legacy JWT keys; supabase-js treats both the same.
+
+## 2026-12-02: Auth settings are not pushed from `config.jsonc`
+
+`supabase config push` pushes every property the file declares, and the generated file declares the whole local-dev setup (localhost site URL, pooler sizes, MFA, OTP length). Production needs only three auth values, set once in the dashboard (README): email confirmation off, minimum password length 8, site URL. `deploy.yml` runs only `supabase db push`. Alternatives: a trimmed config or a `remotes` override. Why: a deploy must never silently change unrelated production settings. This supersedes the 2026-11-20 entry about `env()` values.
+
+## 2026-12-02: Base path from `actions/configure-pages`
+
+Vite `base` comes from `BASE_PATH`, which `deploy.yml` takes from `configure-pages`: empty with the custom domain, `/kupimi` on the plain `github.io` URL. Why: the app works before DNS is set up, and switching to the custom domain needs no code change.
+
+## 2026-12-02: Server details of phase 2
+
+- `profiles.email` is not granted to clients at all, not even the owner's own row: the client reads the email from the auth session.
+- Soft-deleted lists and items stay visible to members through RLS (undo must clear `deleted_at`); `fetchSnapshot` filters them out.
+- Errors the UI distinguishes come back as an `ErrorCode` in the exception message (`forbidden`, `not_found`, `last_member`), or, for `join_list`, as `{"error": code}`.
+- `keepalive()` is the only function `anon` may execute; `keepalive.yml` calls it so the free-tier project is not paused.
+- Invite codes use `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O/1/I/L), enforced by a check constraint.
