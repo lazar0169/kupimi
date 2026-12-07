@@ -56,12 +56,18 @@ test('lists, new list, items and list settings', async ({ page, account }) => {
   await button(page, 'Napravi').click();
   await expect(page.getByText('Lista je prazna')).toBeVisible();
 
-  const add = page.getByLabel('Dodaj stavku');
+  await page.getByLabel('Dodaj stavku').click();
+  const add = page.getByLabel('Naziv stavke');
+  await expect(add).toBeFocused();
   await add.fill('Mleko');
   await add.press('Enter');
   await add.fill('Hleb');
   await add.press('Enter');
-  await add.blur();
+  await expect(page.getByText('Dodato: Hleb, Mleko')).toBeVisible();
+  await page
+    .getByRole('dialog', { name: 'Dodavanje stavki' })
+    .getByRole('button', { name: 'Gotovo' })
+    .click();
   await expect(page.getByText('0 od 2')).toBeVisible();
 
   await page.getByRole('button', { name: /^Mleko/, pressed: false }).click();
@@ -142,13 +148,18 @@ test('a second member joins by code and sees changes live', async ({ page, accou
     await signIn(page, account.email);
     // exact: the sign-in screen's tagline also contains "Zajednička".
     await page.getByText('Zajednička', { exact: true }).click();
-    const add = page.getByLabel('Dodaj stavku');
+    await page.getByLabel('Dodaj stavku').click();
+    const add = page.getByLabel('Naziv stavke');
     await add.fill('Jogurt');
     await add.press('Enter');
 
     // Realtime: the other member sees the item without reloading.
     await expect(otherPage.getByRole('button', { name: /^Jogurt/ })).toBeVisible();
     // The write reached the server: it survives a reload.
+    await page
+      .getByRole('dialog', { name: 'Dodavanje stavki' })
+      .getByRole('button', { name: 'Gotovo' })
+      .click();
     await page.reload();
     await expect(page.getByRole('button', { name: /^Jogurt/ })).toBeVisible();
   } finally {

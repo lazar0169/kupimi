@@ -2,7 +2,7 @@
   import { flip } from 'svelte/animate';
   import { fade, slide } from 'svelte/transition';
   import { SvelteMap } from 'svelte/reactivity';
-  import { Block, BlockTitle, Link, Navbar, NavbarBackLink, Page, Toolbar } from 'konsta/svelte';
+  import { Block, BlockTitle, Link, Navbar, NavbarBackLink, Page } from 'konsta/svelte';
   import { CATEGORIES } from '$lib/catalog';
   import AddItemBar from '$lib/components/AddItemBar.svelte';
   import ConfirmActions from '$lib/components/ConfirmActions.svelte';
@@ -172,18 +172,7 @@
     {/if}
   </Page>
 
-  <!-- Absolute in the app container, which follows visualViewport: a fixed bar would sit behind the iOS keyboard. -->
-  <!-- Konsta's dark gradient is half transparent, so item rows showed through behind the field. -->
-  <Toolbar
-    class="absolute! bottom-0 left-0"
-    innerClass="w-full!"
-    colors={{
-      bgIos:
-        'bg-gradient-to-t from-ios-light-surface via-ios-light-surface/90 to-transparent dark:from-ios-dark-surface dark:via-ios-dark-surface/90',
-    }}
-  >
-    <AddItemBar {listId} />
-  </Toolbar>
+  <AddItemBar {listId} />
 
   <ItemPopup bind:open={editOpen} item={editing} />
   <ListPopup bind:open={settingsOpen} {list} />

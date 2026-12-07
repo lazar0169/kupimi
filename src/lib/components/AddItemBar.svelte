@@ -1,15 +1,26 @@
 <script lang="ts">
+  import { flushSync } from 'svelte';
+  import { Toolbar } from 'konsta/svelte';
+  import { fade, fly } from 'svelte/transition';
   import { getCategory, resolve, suggest } from '$lib/catalog';
   import { connection, store } from '$lib/data';
+  import { computeSuggestions } from '$lib/suggestions/suggestions';
   import { clock } from '$lib/time/clock.svelte';
   import Icon from './Icon.svelte';
+  import { tap } from './tap';
 
   let { listId }: { listId: string } = $props();
 
+  /**
+   * Adding is its own mode: the field moves to the top and suggestions fill the space down to the
+   * keyboard. A field floating at the bottom left almost no room above the iOS keyboard.
+   */
+  let adding = $state(false);
   let value = $state('');
-  let focused = $state(false);
   let hint = $state<string | null>(null);
-  let input: HTMLInputElement;
+  /** Names added in this session, newest first: the confirmation that a tap worked. */
+  let added = $state<string[]>([]);
+  let input = $state<HTMLInputElement>();
   let hintTimer: ReturnType<typeof setTimeout> | undefined;
 
   interface Option {
@@ -19,21 +30,29 @@
     status: 'open' | 'checked' | null;
   }
 
+  const listItems = $derived(store.items.filter((i) => i.listId === listId));
   const history = $derived(store.historyFor(listId));
 
+  function toOption(name: string): Option {
+    const r = resolve(name, store.overridesFor(listId));
+    const checked = listItems.find((i) => i.normalizedName === r.normalizedName)?.checked;
+    return {
+      name: r.name,
+      normalizedName: r.normalizedName,
+      category: getCategory(r.categoryId).name,
+      status: checked === undefined ? null : checked ? 'checked' : 'open',
+    };
+  }
+
+  // Typed text: catalog and history matches. Empty field: what this list usually needs.
   const options = $derived.by((): Option[] => {
-    const overrides = store.overridesFor(listId);
-    const listItems = store.items.filter((i) => i.listId === listId);
-    return suggest(value, history, clock.now).map((s) => {
-      const r = resolve(s.name, overrides);
-      const state = listItems.find((i) => i.normalizedName === r.normalizedName)?.checked;
-      return {
-        name: s.name,
-        normalizedName: r.normalizedName,
-        category: getCategory(r.categoryId).name,
-        status: state === undefined ? null : state ? 'checked' : 'open',
-      };
-    });
+    if (value.trim()) return suggest(value, history, clock.now, 12).map((s) => toOption(s.name));
+    const s = computeSuggestions(
+      store.purchases.filter((p) => p.listId === listId),
+      new Set(listItems.filter((i) => !i.checked).map((i) => i.normalizedName)),
+      clock.now,
+    );
+    return [...s.due, ...s.frequent].slice(0, 12).map((x) => toOption(x.name));
   });
 
   function showHint(text: string) {
@@ -42,95 +61,148 @@
     hintTimer = setTimeout(() => (hint = null), 2000);
   }
 
-  // iOS moves focus away from the input when a touch ends, before the click: the input blurs, this
-  // list unmounts and the click lands on nothing. So a tap is handled on touchend, whose default
-  // (focus change, click) is cancelled; a drag that scrolls the list is not a tap.
-  const TAP_SLOP_PX = 10;
-  let touchStart: { x: number; y: number } | null = null;
-
-  function onTouchStart(e: TouchEvent) {
-    const t = e.touches[0];
-    touchStart = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  function open() {
+    if (!connection.online) return;
+    adding = true;
+    // Focus inside the same tap, or iOS will not open the keyboard.
+    flushSync();
+    input?.focus();
   }
 
-  function onTouchEnd(e: TouchEvent, name: string) {
-    const t = e.changedTouches[0];
-    const start = touchStart;
-    touchStart = null;
-    if (!t || !start || Math.hypot(t.clientX - start.x, t.clientY - start.y) > TAP_SLOP_PX) return;
-    e.preventDefault();
-    add(name);
+  function close() {
+    adding = false;
+    value = '';
+    added = [];
+    hint = null;
   }
 
   function add(name: string) {
+    const display = resolve(name, new Map()).name;
     const result = store.addItem(listId, name);
-    if (result === 'exists') showHint(`„${resolve(name, new Map()).name}“ je već na listi`);
-    if (result === 'unchecked') showHint('Vraćeno na listu');
+    if (result === 'exists') showHint(`„${display}“ je već na listi`);
+    if (result === 'unchecked') showHint(`„${display}“ je vraćeno na listu`);
+    if (result === 'added' || result === 'unchecked') {
+      added = [display, ...added.filter((n) => n !== display)];
+    }
     value = '';
     // Keep the keyboard open for rapid entry of several items.
-    input.focus();
+    input?.focus();
   }
+
+  // Going offline mid-session ends it: writes are online-only.
+  $effect(() => {
+    if (!connection.online && adding) close();
+  });
 </script>
 
-<div class="relative w-full">
-  {#if focused && (options.length > 0 || hint)}
-    <div
-      class="absolute inset-x-0 bottom-full mb-3 max-h-[calc(var(--app-height,100dvh)-var(--k-safe-area-top)-6rem)] overflow-y-auto overscroll-contain rounded-2xl bg-popover py-1 shadow-[0_10px_40px_rgb(0_0_0/0.18)]"
-    >
-      {#if hint}
-        <p class="px-4 py-3 text-[15px] text-label-secondary">{hint}</p>
-      {/if}
-      {#each options as option (option.normalizedName)}
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-fill active:bg-fill"
-          onpointerdown={(e) => e.preventDefault()}
-          ontouchstart={onTouchStart}
-          ontouchend={(e) => onTouchEnd(e, option.name)}
-          onclick={() => add(option.name)}
-        >
-          <span class="flex min-w-0 flex-1 items-center gap-2">
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-[17px]">{option.name}</span>
-              <span class="block truncate text-[12px] text-label-tertiary">{option.category}</span>
-            </span>
-            {#if option.status === 'open'}
-              <span class="rounded-full bg-fill px-2 py-0.5 text-[12px] text-label-secondary">na listi</span>
-            {:else if option.status === 'checked'}
-              <span class="rounded-full bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary">
-                vrati
-              </span>
-            {/if}
-          </span>
-        </button>
-      {/each}
-    </div>
-  {/if}
-
-  <form
-    class="relative flex w-full items-center"
-    onsubmit={(e) => {
-      e.preventDefault();
-      if (value.trim()) add(value);
-    }}
+<!-- The resting bar: looks like a field, opens the add mode. Absolute in the app container, which
+     follows visualViewport (a fixed bar would sit behind the iOS keyboard). Konsta's dark gradient
+     is half transparent, so it gets a denser one: item rows showed through behind the field. -->
+<Toolbar
+  class="absolute! bottom-0 left-0"
+  innerClass="w-full!"
+  colors={{
+    bgIos:
+      'bg-gradient-to-t from-ios-light-surface via-ios-light-surface/90 to-transparent dark:from-ios-dark-surface dark:via-ios-dark-surface/90',
+  }}
+>
+  <button
+    type="button"
+    class="flex h-11 w-full items-center gap-2 rounded-full bg-field/90 px-3.5 text-left shadow-[0_2px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl disabled:opacity-50"
+    aria-label="Dodaj stavku"
+    disabled={!connection.online}
+    onclick={open}
   >
-    <label
-      class="flex h-11 flex-1 items-center gap-2 rounded-full bg-field/90 px-3.5 shadow-[0_2px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl"
+    <Icon name="plus" class="size-5 shrink-0 text-primary" />
+    <span class="truncate text-label-secondary">
+      {connection.online ? 'Dodaj stavku' : 'Dodavanje nije moguće bez interneta'}
+    </span>
+  </button>
+</Toolbar>
+
+{#if adding}
+  <!-- Absolute in the app container, which follows visualViewport: it ends at the keyboard. -->
+  <div
+    class="absolute inset-0 z-40 flex flex-col bg-ios-light-surface pt-safe dark:bg-ios-dark-surface"
+    transition:fade={{ duration: 150 }}
+    role="dialog"
+    aria-label="Dodavanje stavki"
+  >
+    <form
+      class="flex items-center gap-3 px-4 pt-2 pb-3"
+      onsubmit={(e) => {
+        e.preventDefault();
+        if (value.trim()) add(value);
+      }}
     >
-      <Icon name="plus" class="size-5 shrink-0 text-primary" />
-      <input
-        bind:this={input}
-        bind:value
-        class="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-label-secondary disabled:opacity-50"
-        placeholder={connection.online ? 'Dodaj stavku' : 'Dodavanje nije moguće bez interneta'}
-        disabled={!connection.online}
-        autocomplete="off"
-        autocapitalize="sentences"
-        enterkeyhint="done"
-        aria-label="Dodaj stavku"
-        onfocus={() => (focused = true)}
-        onblur={() => (focused = false)}
-      />
-    </label>
-  </form>
-</div>
+      <label class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-field px-3.5">
+        <Icon name="plus" class="size-5 shrink-0 text-primary" />
+        <input
+          bind:this={input}
+          bind:value
+          class="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-label-secondary"
+          placeholder="Dodaj stavku"
+          autocomplete="off"
+          autocapitalize="sentences"
+          enterkeyhint="done"
+          aria-label="Naziv stavke"
+          onkeydown={(e) => e.key === 'Escape' && close()}
+        />
+      </label>
+      <button type="button" class="shrink-0 text-[17px] font-semibold text-primary" {...tap(close)}>
+        Gotovo
+      </button>
+    </form>
+
+    {#if added.length > 0 || hint}
+      <div class="px-4 pb-2 text-[13px] text-label-secondary" aria-live="polite">
+        {#if hint}
+          <p in:fade={{ duration: 120 }}>{hint}</p>
+        {:else}
+          <p class="truncate">
+            <Icon name="check" class="mr-1 inline size-3.5 align-[-2px] text-primary" />
+            Dodato: {added.join(', ')}
+          </p>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+      {#if options.length > 0}
+        {#if !value.trim()}
+          <p class="px-1 pt-2 pb-1.5 text-[13px] text-label-secondary uppercase">Možda vam treba</p>
+        {/if}
+        <div class="overflow-hidden rounded-2xl bg-ios-light-surface-1 dark:bg-ios-dark-surface-1">
+          {#each options as option (option.normalizedName)}
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-fill [&+&]:border-t [&+&]:border-fill"
+              {...tap(() => add(option.name))}
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[17px]">{option.name}</span>
+                <span class="block truncate text-[12px] text-label-tertiary">{option.category}</span>
+              </span>
+              {#if option.status === 'open'}
+                <span
+                  class="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[12px] font-medium text-primary"
+                  in:fly={{ y: 4, duration: 150 }}
+                >
+                  <Icon name="check" class="size-3" /> na listi
+                </span>
+              {:else if option.status === 'checked'}
+                <span class="rounded-full bg-fill px-2 py-0.5 text-[12px] text-label-secondary">vrati</span>
+              {:else}
+                <Icon name="plus" class="size-5 shrink-0 text-primary" />
+              {/if}
+            </button>
+          {/each}
+        </div>
+      {:else if value.trim()}
+        <p class="px-1 pt-2 text-[15px] text-label-secondary">
+          Pritisnite ✓ na tastaturi da dodate „{value.trim()}“.
+        </p>
+      {/if}
+    </div>
+  </div>
+{/if}

@@ -57,7 +57,12 @@
   {/if}
 </Notification>
 
-<Toast position="center" opened={!!store.undoNotice} class="z-40">
+<!-- Above the add bar, so both can be used at once. -->
+<Toast
+  position="center"
+  opened={!!store.undoNotice}
+  class="bottom-[calc(var(--k-safe-area-bottom)+80px)]! z-40"
+>
   {store.undoNotice?.text ?? ''}
   {#snippet button()}
     <Button
