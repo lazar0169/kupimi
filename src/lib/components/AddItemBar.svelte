@@ -7,6 +7,7 @@
   import { computeSuggestions } from '$lib/suggestions/suggestions';
   import { clock } from '$lib/time/clock.svelte';
   import Icon from './Icon.svelte';
+  import { lockScroll } from './scrollLock';
   import { tap } from './tap';
 
   let { listId }: { listId: string } = $props();
@@ -21,6 +22,7 @@
   /** Names added in this session, newest first: the confirmation that a tap worked. */
   let added = $state<string[]>([]);
   let input = $state<HTMLInputElement>();
+  let scroller = $state<HTMLElement>();
   let hintTimer: ReturnType<typeof setTimeout> | undefined;
 
   interface Option {
@@ -29,6 +31,9 @@
     category: string;
     status: 'open' | 'checked' | null;
   }
+
+  /** About what fits above the iOS keyboard; typing more narrows the list. */
+  const MAX_OPTIONS = 8;
 
   const listItems = $derived(store.items.filter((i) => i.listId === listId));
   const history = $derived(store.historyFor(listId));
@@ -46,13 +51,13 @@
 
   // Typed text: catalog and history matches. Empty field: what this list usually needs.
   const options = $derived.by((): Option[] => {
-    if (value.trim()) return suggest(value, history, clock.now, 12).map((s) => toOption(s.name));
+    if (value.trim()) return suggest(value, history, clock.now, MAX_OPTIONS).map((s) => toOption(s.name));
     const s = computeSuggestions(
       store.purchases.filter((p) => p.listId === listId),
       new Set(listItems.filter((i) => !i.checked).map((i) => i.normalizedName)),
       clock.now,
     );
-    return [...s.due, ...s.frequent].slice(0, 12).map((x) => toOption(x.name));
+    return [...s.due, ...s.frequent].slice(0, MAX_OPTIONS).map((x) => toOption(x.name));
   });
 
   function showHint(text: string) {
@@ -124,9 +129,9 @@
   <!-- Absolute in the app container, which follows visualViewport: it ends at the keyboard. -->
   <div
     class="absolute inset-0 z-40 flex flex-col bg-ios-light-surface pt-safe dark:bg-ios-dark-surface"
-    transition:fade={{ duration: 150 }}
     role="dialog"
     aria-label="Dodavanje stavki"
+    {@attach (el) => lockScroll(el, () => scroller)}
   >
     <form
       class="flex items-center gap-3 px-4 pt-2 pb-3"
@@ -167,7 +172,7 @@
       </div>
     {/if}
 
-    <div class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 pb-4">
+    <div bind:this={scroller} class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 pb-4">
       {#if options.length > 0}
         {#if !value.trim()}
           <p class="px-1 pt-2 pb-1.5 text-[13px] text-label-secondary uppercase">Možda vam treba</p>
@@ -176,12 +181,12 @@
           {#each options as option (option.normalizedName)}
             <button
               type="button"
-              class="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-fill [&+&]:border-t [&+&]:border-fill"
+              class="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left active:bg-fill [&+&]:border-t [&+&]:border-fill"
               {...tap(() => add(option.name))}
             >
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-[17px]">{option.name}</span>
-                <span class="block truncate text-[12px] text-label-tertiary">{option.category}</span>
+              <span class="min-w-0 flex-1 truncate text-[17px]">{option.name}</span>
+              <span class="max-w-[40%] shrink-0 truncate text-[13px] text-label-tertiary">
+                {option.category}
               </span>
               {#if option.status === 'open'}
                 <span
