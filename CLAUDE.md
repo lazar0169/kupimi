@@ -13,11 +13,11 @@ Shared grocery-list PWA for households, mostly used on iPhone from the home scre
 - Svelte 5 (runes only) + Vite SPA, no SvelteKit. Hash router in `src/lib/router.svelte.ts`.
 - UI is Konsta UI (`konsta/svelte`, iOS theme) on Tailwind 4. Use Konsta components (`Page`, `Navbar`, `List`, `Popup`, `Actions`, `Dialog`…) before writing custom ones.
 - **All data access goes through `src/lib/data/`.** UI imports only `$lib/data` (`store`, `connection`, types). Never import supabase-js or Dexie from components.
-- `store.svelte.ts` holds all state. Reads: render from the Dexie cache, then refresh from the server (stale-while-revalidate). Writes: optimistic, **online-only**, 8 s timeout, reverted with an error toast on any failure. No write is ever queued locally.
-- `backend.ts` is the server interface; `supabase.ts` implements it and only maps rows and errors. All rules live in Postgres (`supabase/migrations`): RLS via `is_approved()` / `is_list_member()`, column-level grants, triggers (audit fields, `last_activity_*`, purchases), and `security definer` RPCs (`create_list`, `join_list`, `remove_member`, `rotate_invite_code`).
+- `store.svelte.ts` holds all state. Reads: render from the Dexie cache, then refresh from the server (stale-while-revalidate). Writes: optimistic, **online-only**, 8 s timeout (`withTimeout` in `net.ts`, wraps every request), reverted with an error toast on any failure. No write is ever queued locally.
+- `backend.ts` is the server interface; `supabase.ts` implements it and only maps rows and errors. All rules live in Postgres (`supabase/migrations`): RLS via `is_approved()` / `is_list_member()` / `shares_list()`, column-level grants, triggers (audit fields, `last_activity_*`, purchases), and `security definer` RPCs (`create_list`, `join_list`, `remove_member`, `rotate_invite_code`, `keepalive`).
 - Realtime: one channel on `lists`, `list_items`, `category_overrides`, `list_members` (RLS-filtered per subscriber); a `list_members` change makes the store refetch.
 - `cache.ts`: one IndexedDB database per user, version in the name. Opening deletes every other Kupimi cache; logout deletes all. A full fetch replaces everything.
-- `connection.svelte.ts`: online = browser online AND last request/realtime OK. While offline, write controls are disabled and a recovery refresh runs every 10 s.
+- `connection.svelte.ts`: online = browser online AND server reachable. A network error or realtime drop marks it unreachable at once, timeouts only after two in a row. While offline, write controls are disabled and recovery retries with backoff (2 s, 5 s, then every 10 s).
 
 ## Map
 
@@ -42,6 +42,7 @@ pnpm test             # Vitest (tests live next to code as src/**/*.test.ts)
 pnpm test src/lib/catalog/search.test.ts   # one file; add `-t "<name>"` for one test
 pnpm test:watch
 pnpm test:e2e         # Playwright on its own dev server + local stack, iPhone WebKit + desktop Chromium; fails on any console error
+                      # first run: pnpm exec playwright install chromium webkit
 supabase test db      # pgTAP: RLS, grants, triggers, RPCs
 supabase db reset     # re-apply all migrations locally (wipes local data)
 supabase migration new <name>
@@ -52,7 +53,7 @@ pnpm build
 pnpm generate-icons   # PWA icons from public/favicon.svg
 ```
 
-pnpm only (Node 24, `.nvmrc`); never npm (a stray `package-lock.json` is not part of the repo). CI (`ci.yml`): frontend (lint, check, test, build), database (`supabase test db`), e2e (local stack). `deploy.yml` on push to master: `supabase db push`, then GitHub Pages.
+pnpm only (Node 24, `.nvmrc`); never npm (a stray `package-lock.json` is not part of the repo). CI (`ci.yml`): frontend (lint, check, test, build), database (`supabase test db`), e2e (local stack). `deploy.yml` on push to master: `supabase db push`, then GitHub Pages. `keepalive.yml` calls the `keepalive` RPC every 3 days so the free-tier project is not paused.
 There is no seed or demo data. Locally: sign up in the app, then set `profiles.approved` in Studio.
 
 ## Conventions

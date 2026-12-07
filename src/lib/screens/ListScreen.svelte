@@ -173,7 +173,15 @@
   </Page>
 
   <!-- Absolute in the app container, which follows visualViewport: a fixed bar would sit behind the iOS keyboard. -->
-  <Toolbar class="absolute! bottom-0 left-0" innerClass="w-full!">
+  <!-- Konsta's dark gradient is half transparent, so item rows showed through behind the field. -->
+  <Toolbar
+    class="absolute! bottom-0 left-0"
+    innerClass="w-full!"
+    colors={{
+      bgIos:
+        'bg-gradient-to-t from-ios-light-surface via-ios-light-surface/90 to-transparent dark:from-ios-dark-surface dark:via-ios-dark-surface/90',
+    }}
+  >
     <AddItemBar {listId} />
   </Toolbar>
 

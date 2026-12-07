@@ -55,7 +55,7 @@
 <div class="relative w-full">
   {#if focused && (options.length > 0 || hint)}
     <div
-      class="absolute inset-x-0 bottom-full mb-3 overflow-hidden rounded-2xl bg-popover py-1 shadow-[0_10px_40px_rgb(0_0_0/0.18)]"
+      class="absolute inset-x-0 bottom-full mb-3 max-h-[calc(var(--app-height,100dvh)-var(--k-safe-area-top)-6rem)] overflow-y-auto overscroll-contain rounded-2xl bg-popover py-1 shadow-[0_10px_40px_rgb(0_0_0/0.18)]"
     >
       {#if hint}
         <p class="px-4 py-3 text-[15px] text-label-secondary">{hint}</p>

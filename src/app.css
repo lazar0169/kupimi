@@ -25,6 +25,11 @@
   --kp-field: #fff;
 }
 
+/* With the keyboard open (viewport.ts), the bottom inset is under the keyboard: no gap above it. */
+html[data-keyboard] .safe-areas {
+  --k-safe-area-bottom: 0px;
+}
+
 /* Konsta's dark variant is class-based; main.ts toggles .dark from prefers-color-scheme. */
 .dark {
   --kp-label-secondary: rgb(235 235 245 / 0.6);
