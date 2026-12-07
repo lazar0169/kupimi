@@ -109,6 +109,17 @@ test('join by code shows an error for a wrong code', async ({ page, account }) =
   await expect(shown(page.locator('.text-danger'))).not.toBeEmpty();
 });
 
+test('the password can be shown and hidden', async ({ page }) => {
+  await page.goto('/');
+  const password = page.getByPlaceholder('Lozinka');
+  await password.fill('tajna');
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByLabel('Prikaži lozinku').click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByLabel('Sakrij lozinku').click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
 test('settings and sign out', async ({ page, account }) => {
   await signIn(page, account.email);
   await page.getByLabel('Podešavanja').click();

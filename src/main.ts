@@ -3,6 +3,7 @@ import './app.css';
 import App from './App.svelte';
 import { store } from '$lib/data';
 import { keepUpdated } from '$lib/update';
+import { updateNotice } from '$lib/updateNotice.svelte';
 import { trackVisualViewport } from '$lib/viewport';
 
 // Konsta's dark styles key off a .dark class; follow the system setting live.
@@ -12,6 +13,7 @@ darkQuery.addEventListener('change', syncDark);
 syncDark();
 
 trackVisualViewport();
+if (import.meta.env.PROD) updateNotice.check();
 void store.boot();
 mount(App, { target: document.getElementById('app')! });
 

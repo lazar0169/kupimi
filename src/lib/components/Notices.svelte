@@ -3,6 +3,7 @@
   import { connection, store } from '$lib/data';
   import { clockTime } from '$lib/time/relativeTime';
   import Icon from './Icon.svelte';
+  import { updateNotice } from '$lib/updateNotice.svelte';
 
   const offline = $derived(!connection.online && store.phase !== 'signedOut');
   const error = $derived(store.errors.at(-1) ?? null);
@@ -77,5 +78,20 @@
     >
       Poništi
     </Button>
+  {/snippet}
+</Toast>
+
+<!-- Same spot as the undo toast; it only shows right after a start, when no undo is pending. -->
+<Toast
+  position="center"
+  opened={updateNotice.shown && !store.undoNotice}
+  class="bottom-[calc(var(--k-safe-area-bottom)+80px)]! z-40"
+>
+  <span class="flex items-center gap-2">
+    <Icon name="check" class="size-4 text-primary" />
+    Aplikacija je ažurirana
+  </span>
+  {#snippet button()}
+    <Button clear inline onclick={() => updateNotice.dismiss()}>OK</Button>
   {/snippet}
 </Toast>

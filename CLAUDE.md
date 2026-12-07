@@ -59,6 +59,7 @@ There is no seed or demo data. Locally: sign up in the app, then set `profiles.a
 ## Conventions
 
 - Svelte 5 runes only, no stores or `export let`. Shared state lives in `.svelte.ts` classes.
+- Every change bumps `version` in `package.json` (semver: major for breaking or big user-facing changes, minor for a new feature, patch for a fix). Settings shows it with the build's commit.
 - Match, dedupe, override and history by `normalize(name)`; display the name with diacritics.
 - Catalog aliases are true synonyms only; a variant gets its own entry with a `rank` (DECISIONS.md).
 - Soft deletes only (`deleted_at`); the client never hard-deletes.
