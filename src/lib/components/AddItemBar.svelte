@@ -42,6 +42,26 @@
     hintTimer = setTimeout(() => (hint = null), 2000);
   }
 
+  // iOS moves focus away from the input when a touch ends, before the click: the input blurs, this
+  // list unmounts and the click lands on nothing. So a tap is handled on touchend, whose default
+  // (focus change, click) is cancelled; a drag that scrolls the list is not a tap.
+  const TAP_SLOP_PX = 10;
+  let touchStart: { x: number; y: number } | null = null;
+
+  function onTouchStart(e: TouchEvent) {
+    const t = e.touches[0];
+    touchStart = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  }
+
+  function onTouchEnd(e: TouchEvent, name: string) {
+    const t = e.changedTouches[0];
+    const start = touchStart;
+    touchStart = null;
+    if (!t || !start || Math.hypot(t.clientX - start.x, t.clientY - start.y) > TAP_SLOP_PX) return;
+    e.preventDefault();
+    add(name);
+  }
+
   function add(name: string) {
     const result = store.addItem(listId, name);
     if (result === 'exists') showHint(`„${resolve(name, new Map()).name}“ je već na listi`);
@@ -65,6 +85,8 @@
           type="button"
           class="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-fill active:bg-fill"
           onpointerdown={(e) => e.preventDefault()}
+          ontouchstart={onTouchStart}
+          ontouchend={(e) => onTouchEnd(e, option.name)}
           onclick={() => add(option.name)}
         >
           <span class="flex min-w-0 flex-1 items-center gap-2">

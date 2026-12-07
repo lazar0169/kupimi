@@ -15,5 +15,20 @@ void store.boot();
 mount(App, { target: document.getElementById('app')! });
 
 if (import.meta.env.PROD) {
-  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+  void import('virtual:pwa-register').then(({ registerSW }) =>
+    registerSW({
+      immediate: true,
+      // iOS keeps a home-screen PWA suspended instead of reloading it, so the browser never
+      // checks for a new service worker on its own. Check on every resume; autoUpdate then
+      // activates the new version and reloads the page.
+      onRegisteredSW(_url, registration) {
+        if (!registration) return;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            registration.update().catch(() => {});
+          }
+        });
+      },
+    }),
+  );
 }
