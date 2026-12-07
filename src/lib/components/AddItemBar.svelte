@@ -32,8 +32,8 @@
     status: 'open' | 'checked' | null;
   }
 
-  /** About what fits above the iOS keyboard; typing more narrows the list. */
-  const MAX_OPTIONS = 8;
+  /** The list scrolls; past this many, typing more is quicker than scrolling. */
+  const MAX_OPTIONS = 20;
 
   const listItems = $derived(store.items.filter((i) => i.listId === listId));
   const history = $derived(store.historyFor(listId));
