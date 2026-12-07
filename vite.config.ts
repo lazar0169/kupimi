@@ -14,12 +14,26 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
   version: string;
 };
 
+// Identifies this build: the commit in CI, a timestamp locally. Shown in Settings, and published as
+// version.json so a running app can tell it is out of date (src/lib/update.ts).
+const build = process.env.GITHUB_SHA?.slice(0, 7) ?? `dev-${Date.now()}`;
+
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(`${version} (${build})`),
+    __BUILD_ID__: JSON.stringify(build),
+  },
   plugins: [
     tailwindcss(),
     svelte(),
+    {
+      name: 'kupimi-version-json',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build }) });
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
