@@ -52,7 +52,10 @@ function activated(registration: ServiceWorkerRegistration): Promise<void> {
     };
     const worker = registration.installing ?? registration.waiting;
     if (!worker) return done();
+    // A worker built without skipWaiting would wait until every window closes; tell it not to.
+    worker.postMessage({ type: 'SKIP_WAITING' });
     worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
       if (worker.state === 'activated' || worker.state === 'redundant') done();
     });
   });

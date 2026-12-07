@@ -58,6 +58,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: `${base}index.html`,
+        // A new worker must take over at once: a home-screen app on iOS is suspended, never closed,
+        // so a waiting worker would wait forever. registerType 'autoUpdate' alone did not set these.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
