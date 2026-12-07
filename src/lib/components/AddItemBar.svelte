@@ -167,7 +167,7 @@
       </div>
     {/if}
 
-    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+    <div class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 pb-4">
       {#if options.length > 0}
         {#if !value.trim()}
           <p class="px-1 pt-2 pb-1.5 text-[13px] text-label-secondary uppercase">Možda vam treba</p>
