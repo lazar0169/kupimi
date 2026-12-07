@@ -14,10 +14,24 @@ export function lockScroll(overlay: HTMLElement, scroller: () => HTMLElement | u
   let lastY = 0;
   let dragging = false;
 
+  // When the keyboard closes the list may fit entirely, yet iOS keeps the old offset: the first
+  // rows stay hidden above, and with nothing to scroll there is no way to drag them back.
+  const settle = () => {
+    const el = scroller();
+    if (!el) return;
+    const max = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (max === 0 || el.scrollTop > max) el.scrollTop = Math.min(el.scrollTop, max);
+  };
+  // The overlay resizes with the visual viewport; the list inside it may not be bound yet here.
+  const resize = new ResizeObserver(settle);
+  resize.observe(overlay);
+  window.visualViewport?.addEventListener('resize', settle);
+
   const onStart = (e: TouchEvent) => {
     const t = e.touches[0];
     const el = scroller();
     if (!t || !el) return;
+    settle();
     originY = lastY = t.clientY;
     dragging = false;
     // iOS hands a drag at a scroll edge to the page; one pixel off the edge keeps it in the list.
@@ -52,6 +66,8 @@ export function lockScroll(overlay: HTMLElement, scroller: () => HTMLElement | u
   // Not passive: it must be able to cancel the page pan.
   overlay.addEventListener('touchmove', onMove, { passive: false });
   return () => {
+    resize.disconnect();
+    window.visualViewport?.removeEventListener('resize', settle);
     overlay.removeEventListener('touchstart', onStart);
     overlay.removeEventListener('touchmove', onMove);
   };

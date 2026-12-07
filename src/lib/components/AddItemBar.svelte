@@ -94,6 +94,12 @@
     input?.focus();
   }
 
+  // New text, new results: show them from the top.
+  $effect(() => {
+    void value;
+    if (scroller) scroller.scrollTop = 0;
+  });
+
   // Going offline mid-session ends it: writes are online-only.
   $effect(() => {
     if (!connection.online && adding) close();
