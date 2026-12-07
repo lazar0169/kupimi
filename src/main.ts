@@ -17,6 +17,16 @@ if (import.meta.env.PROD) updateNotice.check();
 void store.boot();
 mount(App, { target: document.getElementById('app')! });
 
+// Fade out the launch screen from index.html once the first frame of the app is painted.
+const splash = document.getElementById('splash');
+if (splash) {
+  requestAnimationFrame(() => {
+    splash.style.opacity = '0';
+    splash.addEventListener('transitionend', () => splash.remove(), { once: true });
+    setTimeout(() => splash.remove(), 600);
+  });
+}
+
 if (import.meta.env.PROD) {
   void import('virtual:pwa-register').then(({ registerSW }) =>
     registerSW({

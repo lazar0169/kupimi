@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Zajednička lista za kupovinu" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#efeff4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Kupimi" />
@@ -15,8 +15,68 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>Kupimi</title>
+    <!--
+      Launch screen, shown before the JavaScript runs: the page background of the app (Konsta iOS
+      surface) and the BootScreen logo and spinner in the same place, so nothing flashes white
+      or jumps. main.ts fades it out once the app has rendered. Colors match app.css / Konsta.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #efeff4;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: #efeff4;
+        transition: opacity 0.25s ease-out;
+      }
+      #splash img {
+        width: 80px;
+        height: 80px;
+        border-radius: 22px;
+        box-shadow:
+          0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
+      }
+      #splash span {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgb(60 60 67 / 0.18);
+        border-top-color: rgb(60 60 67 / 0.6);
+        border-radius: 50%;
+        animation: splash-spin 0.9s linear infinite;
+      }
+      @keyframes splash-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body,
+        #splash {
+          background: #000;
+        }
+        #splash span {
+          border-color: rgb(235 235 245 / 0.18);
+          border-top-color: rgb(235 235 245 / 0.6);
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <img src="/favicon.svg" alt="" />
+      <span></span>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
